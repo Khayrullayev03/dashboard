@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https:; media-src 'self' blob:; frame-src https://cybermap.kaspersky.com; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: wss://ris-live.ripe.net wss://scjnsenivweyvecagzgi.supabase.co; media-src 'self' blob:; frame-src https://cybermap.kaspersky.com; worker-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Хайруллаев Анваржон — системный администратор | серверы, СКС, сети, IP-телефония</title>
@@ -359,6 +359,12 @@
 
           <h3 class="sub-title" data-reveal>
             <span class="sub-mark" aria-hidden="true">▸</span
+            ><span class="sub-text" data-i18n="live.onlineTitle">Кто сейчас на сайте</span>
+          </h3>
+          <div class="term live-online" data-online data-reveal></div>
+
+          <h3 class="sub-title" data-reveal>
+            <span class="sub-mark" aria-hidden="true">▸</span
             ><span class="sub-text" data-i18n="net.mapTitle">Атаки в интернете — прямо сейчас</span>
           </h3>
           <div class="term net-map" data-reveal>
@@ -376,6 +382,17 @@
           <p class="net-source" data-reveal>
             <span data-i18n="net.source">Данные honeypot-сенсоров</span>
             <a href="https://isc.sans.edu/" target="_blank" rel="noopener">SANS Internet Storm Center</a>
+          </p>
+
+          <h3 class="sub-title" data-reveal>
+            <span class="sub-mark" aria-hidden="true">▸</span
+            ><span class="sub-text" data-i18n="live.bgpTitle">Интернет Узбекистана: маршруты вживую</span>
+          </h3>
+          <div class="term bgp-live" data-bgp data-reveal></div>
+          <p class="net-source" data-reveal>
+            <span data-i18n="sec.source">Источники</span>
+            <a href="https://ris-live.ripe.net/" target="_blank" rel="noopener">RIPE RIS Live</a> ·
+            <a href="https://stat.ripe.net/" target="_blank" rel="noopener">RIPEstat</a>
           </p>
 
           <h3 class="sub-title" data-reveal>
@@ -420,6 +437,25 @@
 
           <h3 class="sub-title" data-reveal>
             <span class="sub-mark" aria-hidden="true">▸</span
+            ><span class="sub-text" data-i18n="live.speedTitle">Тест скорости интернета</span>
+          </h3>
+          <div class="term speed-test" data-speed data-reveal></div>
+          <p class="net-source" data-reveal>
+            <span data-i18n="sec.source">Источники</span>
+            <a href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Speed Test</a>
+          </p>
+
+          <h3 class="sub-title" data-reveal>
+            <span class="sub-mark" aria-hidden="true">▸</span
+            ><span class="sub-text" data-i18n="live.svcTitle">Работают ли сервисы прямо сейчас</span>
+          </h3>
+          <div class="svc" data-svc data-reveal></div>
+          <p class="net-source" data-i18n="svc.note" data-reveal>
+            Данные — с официальных страниц статуса самих сервисов.
+          </p>
+
+          <h3 class="sub-title" data-reveal>
+            <span class="sub-mark" aria-hidden="true">▸</span
             ><span class="sub-text" data-i18n="sec.connTitle">Насколько защищено ваше соединение</span>
           </h3>
           <div class="term sec-conn" data-sec-conn data-reveal></div>
@@ -440,6 +476,17 @@
             ><span class="sub-text" data-i18n="sec.toolsTitle">Проверки и инструменты</span>
           </h3>
           <div class="sec-tools" data-sec-tools></div>
+
+          <h3 class="sub-title" data-reveal>
+            <span class="sub-mark" aria-hidden="true">▸</span
+            ><span class="sub-text" data-i18n="live.skyTitle">Спутники над Ташкентом — сейчас</span>
+          </h3>
+          <div class="term sky" data-sky data-reveal></div>
+          <p class="net-source" data-reveal>
+            <span data-i18n="sec.source">Источники</span>
+            <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a> ·
+            <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener">satellite.js (SGP4)</a>
+          </p>
         </div>
       </section>
 
@@ -545,6 +592,11 @@
     <script src="assets/js/netwatch.js?v=dev"></script>
     <script src="assets/js/ping.js?v=dev"></script>
     <script src="assets/js/sectools.js?v=dev"></script>
+    <script src="assets/js/online.js?v=dev"></script>
+    <script src="assets/js/bgp.js?v=dev"></script>
+    <script src="assets/js/speed.js?v=dev"></script>
+    <script src="assets/js/svcstatus.js?v=dev"></script>
+    <script src="assets/js/sky.js?v=dev"></script>
     <script src="assets/js/guests.js?v=dev"></script>
     <script src="assets/js/schemes.js?v=dev"></script>
   </body>

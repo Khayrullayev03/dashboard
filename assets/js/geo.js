@@ -72,6 +72,7 @@
         city: d.city,
         region: d.region,
         country: d.country,
+        cc: d.country_code,
         lat: Number(d.latitude),
         lon: Number(d.longitude),
         isp: d.connection && (d.connection.isp || d.connection.org),
@@ -85,6 +86,7 @@
         city: d.city,
         region: d.region,
         country: d.country_name,
+        cc: d.country_code,
         lat: Number(d.latitude),
         lon: Number(d.longitude),
         isp: d.org,
@@ -105,13 +107,24 @@
     return { ip: null, city: tz, tz, lat: 30, lon: Math.max(-170, Math.min(170, offsetHours * 15)), source: "tz" };
   }
 
+  // one IP lookup per browser session: the Info page and the "who is online" card share it
   function locate() {
     if (!pending) {
       pending = (async () => {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem("geoIP") || "null");
+          if (saved && saved.source === "ip") return saved;
+        } catch (e) {}
         for (const provider of PROVIDERS) {
           try {
             const r = await provider();
-            if (r && r.ip && Number.isFinite(r.lat) && Number.isFinite(r.lon)) return { ...r, source: "ip" };
+            if (r && r.ip && Number.isFinite(r.lat) && Number.isFinite(r.lon)) {
+              const found = { ...r, source: "ip" };
+              try {
+                sessionStorage.setItem("geoIP", JSON.stringify(found));
+              } catch (e) {}
+              return found;
+            }
           } catch (e) {}
         }
         return byTimezone();

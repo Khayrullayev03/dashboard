@@ -42,6 +42,12 @@ assets/
     netwatch.js   «Инфо»: живая карта атак Kaspersky, сводка атак SANS ISC
     ping.js       «Инфо»: живой пинг до приложений, почты, VPN и провайдеров, полный тест и отчёт
     sectools.js   «Инфо»: оценка соединения, свежие CVE и EPSS, проверка пароля и почты домена, отпечаток браузера, инструменты
+    online.js     кто сейчас на сайте: Supabase Realtime presence (страница, город по IP, устройство), лента входов и переходов
+    bgp.js        «Инфо»: маршруты сетей Узбекистана вживую (RIPE RIS Live) и счётчики RIPEstat
+    speed.js      «Инфо»: тест скорости через официальную библиотеку Cloudflare (быстрый ~12 МБ / полный)
+    svcstatus.js  «Инфо»: статус RingCentral, Zoom, Slack, Discord, TeamViewer, AnyDesk, Cloudflare и др.
+    sky.js        «Инфо»: спутники над Ташкентом (CelesTrak + SGP4), МКС и Тяньгун с пролётами, все Starlink по кнопке
+    vendor/       satellite.js 7.2.0 и @cloudflare/speedtest 1.17.0 (MIT), собраны в один файл, грузятся по требованию
     geo.js        определение IP
     background.js фон
     fx.js         эффекты логотипа и текста
@@ -52,7 +58,7 @@ assets/
     stats.js      анонимная статистика визитов (в Supabase) и оценка сайта
     ascii-logo.js, worldmap.js   данные для ASCII-логотипа и карты
 supabase/migrations/  таблицы и функции: статистика, оценки, гостевая книга, кэш лент
-supabase/functions/feeds/  Edge Function: данные SANS ISC и NVD/EPSS через кэш (30–60 мин)
+supabase/functions/feeds/  Edge Function с кэшем: SANS ISC и NVD/EPSS (30–60 мин), статусы сервисов (2 мин), сети Узбекистана из RIPEstat (6 ч), орбиты CelesTrak (6 ч)
 ```
 
 Контент меняется в `assets/js/data.js`, переводы интерфейса — в `assets/js/i18n.js`.
