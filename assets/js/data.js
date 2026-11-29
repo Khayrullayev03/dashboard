@@ -766,36 +766,44 @@ window.PORTFOLIO = {
     },
     {
       id: "scs",
-      feature: "office",
-      title: {
-        ru: "Монтаж СКС и видеонаблюдения",
-        uz: "SKT va videokuzatuvni o‘rnatish",
-        en: "Structured cabling and CCTV",
-      },
+      scene: "scs",
+      title: { ru: "Монтаж СКС", uz: "SKT montaji", en: "Structured cabling" },
       desc: {
-        ru: "Кабельная сеть офиса под ключ: витая пара, розетки, патч-панели, шкаф, Wi-Fi и IP-камеры с записью.",
-        uz: "Ofis kabel tarmog‘i to‘liq: o‘ralgan juftlik, rozetkalar, patch-panellar, shkaf, Wi-Fi va yozib oluvchi IP-kameralar.",
-        en: "Turnkey office cabling: twisted pair, wall sockets, patch panels, a rack, Wi-Fi and recording IP cameras.",
+        ru: "Кабельная сеть офиса под ключ: витая пара, розетки, патч-панели, коммутационный шкаф, маркировка и Wi-Fi.",
+        uz: "Ofis kabel tarmog‘i to‘liq: o‘ralgan juftlik, rozetkalar, patch-panellar, kommutatsiya shkafi, belgilash va Wi-Fi.",
+        en: "Turnkey office cabling: twisted pair, wall sockets, patch panels, a network rack, labeling and Wi-Fi.",
       },
       points: {
         ru: [
           "Прокладка кабеля, розетки, патч-панели",
           "Коммутационный шкаф и маркировка",
-          "IP-камеры, видеорегистратор, архив",
-          "Просмотр камер с телефона",
+          "Точки доступа Wi-Fi по офису",
         ],
         uz: [
           "Kabel tortish, rozetkalar, patch-panellar",
           "Kommutatsiya shkafi va belgilash",
-          "IP-kameralar, videoregistrator, arxiv",
+          "Ofis bo‘ylab Wi-Fi nuqtalari",
+        ],
+        en: ["Cable runs, sockets, patch panels", "Network rack and labeling", "Wi-Fi access points across the office"],
+      },
+    },
+    {
+      id: "cctv",
+      feature: "office",
+      title: { ru: "Установка видеонаблюдения", uz: "Videokuzatuvni o‘rnatish", en: "CCTV installation" },
+      desc: {
+        ru: "IP-камеры для офиса и территории: подбор и монтаж камер, видеорегистратор с архивом и просмотр с телефона.",
+        uz: "Ofis va hudud uchun IP-kameralar: kameralarni tanlash va o‘rnatish, arxivli videoregistrator va telefondan ko‘rish.",
+        en: "IP cameras for the office and grounds: choosing and mounting cameras, a recorder with an archive and viewing from a phone.",
+      },
+      points: {
+        ru: ["Подбор и монтаж IP-камер", "Видеорегистратор и архив записей", "Просмотр камер с телефона"],
+        uz: [
+          "IP-kameralarni tanlash va o‘rnatish",
+          "Videoregistrator va yozuvlar arxivi",
           "Kameralarni telefondan ko‘rish",
         ],
-        en: [
-          "Cable runs, sockets, patch panels",
-          "Network rack and labeling",
-          "IP cameras, NVR, recording archive",
-          "Viewing cameras from a phone",
-        ],
+        en: ["Choosing and mounting IP cameras", "Recorder and recording archive", "Viewing cameras from a phone"],
       },
     },
     {
@@ -830,7 +838,6 @@ window.PORTFOLIO = {
     },
     {
       id: "voip",
-      page: "voip",
       feature: "voip",
       title: { ru: "IP-телефония (VoIP)", uz: "IP-telefoniya (VoIP)", en: "IP telephony (VoIP)" },
       desc: {
@@ -861,7 +868,6 @@ window.PORTFOLIO = {
     },
     {
       id: "cloudpbx",
-      page: "voip",
       scene: "cloudpbx",
       title: { ru: "Облачная АТС", uz: "Bulutli ATS", en: "Cloud PBX" },
       desc: {

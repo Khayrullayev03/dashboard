@@ -100,13 +100,21 @@
         <div class="viz" data-viz aria-hidden="true"><canvas></canvas></div>
         <nav class="nav" aria-label="Menu">
           <a href="#home" data-i18n="nav.main">главная</a>
-          <a href="#services" data-i18n="nav.services">услуги</a>
-          <a href="#voip" data-i18n="nav.voip">телефония</a>
+          <a
+            href="#services"
+            data-i18n="nav.services"
+            data-svc-toggle
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="svc-menu"
+            >услуги</a
+          >
           <a href="#about" data-i18n="nav.about">о себе</a>
           <a href="#info" data-i18n="nav.info">инфо</a>
           <a href="#guests" data-i18n="nav.guests">для гостей</a>
           <a href="#contact" data-i18n="nav.contact">контакты</a>
         </nav>
+        <div class="svc-menu" id="svc-menu" data-svc-menu hidden></div>
         <div class="controls">
           <div class="lang-switch" role="group" data-i18n-aria="ctrl.lang">
             <button type="button" data-lang="ru">ru</button><span aria-hidden="true">|</span
@@ -183,8 +191,30 @@
               <span class="num">01.</span><span class="title-text" data-i18n="services.title">Услуги</span>
             </h2>
           </div>
+          <p class="svc-crumb" data-svc-crumb hidden></p>
           <div class="services-stats" data-services-stats data-reveal></div>
+          <p class="voip-lead" data-i18n="voip.lead" data-svc-extra="voip cloudpbx" hidden>
+            Настраиваю телефонию для офисов под ключ: от IP-АТС в серверной до облачных номеров RingCentral и 8x8.
+          </p>
           <div class="services" data-services></div>
+          <div class="svc-extra" data-svc-extra="voip cloudpbx" hidden>
+            <h3 class="sub-title">
+              <span class="sub-mark" aria-hidden="true">▸</span
+              ><span class="sub-text" data-i18n="voip.compareTitle">Какую АТС выбрать</span>
+            </h3>
+            <div class="term voip-compare">
+              <div class="term-bar" aria-hidden="true">
+                <span>~/services/voip/compare.md</span><span>pbx · ip-pbx · cloud</span>
+              </div>
+              <div class="voip-compare-scroll"><table class="compare-table" data-voip-compare></table></div>
+            </div>
+
+            <h3 class="sub-title">
+              <span class="sub-mark" aria-hidden="true">▸</span
+              ><span class="sub-text" data-i18n="voip.stackTitle">С чем работаю</span>
+            </h3>
+            <ul class="skill-chips voip-stack" data-voip-stack></ul>
+          </div>
 
           <div class="office-block" data-office>
             <div class="term office-map" data-office-frame>
@@ -218,38 +248,13 @@
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="page" data-page="voip" aria-labelledby="voip-title" hidden>
-        <div class="container container-wide">
-          <div class="page-head">
-            <a class="back" href="#home" data-i18n="nav.back">← меню</a>
-            <h2 class="section-title" id="voip-title" data-title>
-              <span class="num">02.</span><span class="title-text" data-i18n="voip.title">Телефония</span>
-            </h2>
-          </div>
-          <p class="voip-lead" data-i18n="voip.lead" data-reveal>
-            Настраиваю телефонию для офисов под ключ: от IP-АТС в серверной до облачных номеров RingCentral и 8x8.
-          </p>
-          <div class="services" data-voip-services></div>
-
-          <h3 class="sub-title" data-reveal>
-            <span class="sub-mark" aria-hidden="true">▸</span
-            ><span class="sub-text" data-i18n="voip.compareTitle">Какую АТС выбрать</span>
-          </h3>
-          <div class="term voip-compare" data-reveal>
-            <div class="term-bar" aria-hidden="true">
-              <span>~/voip/compare.md</span><span>pbx · ip-pbx · cloud</span>
-            </div>
-            <div class="voip-compare-scroll"><table class="compare-table" data-voip-compare></table></div>
-          </div>
-
-          <h3 class="sub-title" data-reveal>
-            <span class="sub-mark" aria-hidden="true">▸</span
-            ><span class="sub-text" data-i18n="voip.stackTitle">С чем работаю</span>
-          </h3>
-          <ul class="skill-chips voip-stack" data-voip-stack data-reveal></ul>
+          <nav class="svc-others" data-svc-others aria-labelledby="svc-others-title" hidden>
+            <h3 class="sub-title" id="svc-others-title">
+              <span class="sub-mark" aria-hidden="true">▸</span
+              ><span class="sub-text" data-i18n="services.others">Другие услуги</span>
+            </h3>
+            <div class="svc-others-list" data-svc-others-list></div>
+          </nav>
         </div>
       </section>
 
@@ -258,7 +263,7 @@
           <div class="page-head">
             <a class="back" href="#home" data-i18n="nav.back">← меню</a>
             <h2 class="section-title" id="about-title" data-title>
-              <span class="num">03.</span><span class="title-text" data-i18n="about.title">О себе</span>
+              <span class="num">02.</span><span class="title-text" data-i18n="about.title">О себе</span>
             </h2>
           </div>
 
@@ -340,7 +345,7 @@
           <div class="page-head">
             <a class="back" href="#home" data-i18n="nav.back">← меню</a>
             <h2 class="section-title" id="info-title" data-title>
-              <span class="num">04.</span><span class="title-text" data-i18n="info.title">Инфо</span>
+              <span class="num">03.</span><span class="title-text" data-i18n="info.title">Инфо</span>
             </h2>
           </div>
 
@@ -514,7 +519,7 @@
           <div class="page-head">
             <a class="back" href="#home" data-i18n="nav.back">← меню</a>
             <h2 class="section-title" id="guests-title" data-title>
-              <span class="num">05.</span><span class="title-text" data-i18n="guests.title">Для гостей!!!</span>
+              <span class="num">04.</span><span class="title-text" data-i18n="guests.title">Для гостей!!!</span>
             </h2>
           </div>
           <div class="term guest-greet" data-guest-greet data-reveal></div>
@@ -544,7 +549,7 @@
           <div class="page-head">
             <a class="back" href="#home" data-i18n="nav.back">← меню</a>
             <h2 class="section-title" id="contact-title" data-title>
-              <span class="num">06.</span><span class="title-text" data-i18n="contact.title">Контакты</span>
+              <span class="num">05.</span><span class="title-text" data-i18n="contact.title">Контакты</span>
             </h2>
           </div>
           <ul class="contacts allow-copy" data-contacts></ul>

@@ -21,12 +21,15 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const skillById = new Map(skills.map((s) => [s.id, s]));
   const LEVELS = { basic: 3, intermediate: 6, confident: 8, advanced: 9, expert: 10 };
-  const PAGES = ["home", "services", "voip", "about", "info", "guests", "contact"];
+  const PAGES = ["home", "services", "about", "info", "guests", "contact"];
   const ALIASES = {
     who: "guests",
-    office: "services",
-    telephony: "voip",
-    pbx: "voip",
+    office: "services/cctv",
+    cctv: "services/cctv",
+    cameras: "services/cctv",
+    voip: "services/voip",
+    telephony: "services/voip",
+    pbx: "services/voip",
     skills: "about",
     experience: "about",
     projects: "about",
@@ -34,12 +37,26 @@
     guestbook: "guests",
     guest: "guests",
   };
-  const resolvePage = (id) => (PAGES.includes(id) ? id : ALIASES[id] || null);
+  const SERVICE_IDS = (data.services || []).map((s) => s.id);
+  // "#services/voip" → { page: "services", sub: "voip" }; old names go through ALIASES; unknown → null
+  function route(raw) {
+    const [head, ...rest] = String(raw || "")
+      .replace(/^#/, "")
+      .split("/");
+    const target = PAGES.includes(head) ? [head, ...rest].join("/") : ALIASES[head];
+    if (!target) return null;
+    const [page, sub = ""] = target.split("/");
+    return { page, sub: page === "services" && SERVICE_IDS.includes(sub) ? sub : "" };
+  }
+  const resolvePage = (id) => {
+    const r = route(id);
+    return r ? r.page : null;
+  };
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
   const firstSkill = skills.find((s) => s.level === "advanced") || skills.find((s) => s.group === "admin") || skills[0];
-  const state = { skill: firstSkill ? firstSkill.id : null, page: null };
+  const state = { skill: firstSkill ? firstSkill.id : null, page: null, sub: "", nextSub: "" };
 
   function el(tag, props, ...children) {
     const node = document.createElement(tag);
@@ -530,8 +547,6 @@
   const officeBlock = $("[data-office]");
   const servicePlayers = new Map();
 
-  const voipRoot = $("[data-voip-services]");
-
   function buildServiceRow(service, i, page) {
     const num = String(i + 1).padStart(2, "0");
     const text = el(
@@ -603,20 +618,171 @@
 
   function renderServices() {
     if (officeBlock) officeBlock.remove();
-    renderServiceList(
-      servicesRoot,
-      "services",
-      (data.services || []).filter((s) => !s.page)
-    );
+    renderServiceList(servicesRoot, "services", data.services || []);
+    showService(state.sub, false);
   }
 
-  function renderVoip() {
-    if (!voipRoot) return;
-    renderServiceList(
-      voipRoot,
-      "voip",
-      (data.services || []).filter((s) => s.page === "voip")
+  // ---------- one page per service: #services/<id> ----------
+  const servicesPage = $('[data-page="services"]');
+  const svcCrumb = $("[data-svc-crumb]");
+  const svcOthers = $("[data-svc-others]");
+  const svcOthersList = $("[data-svc-others-list]");
+  const svcStats = $("[data-services-stats]");
+  const svcTitle = servicesPage && $(".title-text", servicesPage);
+
+  function showService(sub, animate = true) {
+    if (!servicesPage) return;
+    const svc = (data.services || []).find((s) => s.id === sub) || null;
+    const changed = (svc ? svc.id : "") !== state.sub;
+    state.sub = svc ? svc.id : "";
+    servicesPage.classList.toggle("is-single", !!svc);
+    $$("[data-service]", servicesRoot).forEach((row) => (row.hidden = !!svc && row.dataset.service !== svc.id));
+    $$("[data-svc-extra]", servicesPage).forEach(
+      (node) => (node.hidden = !svc || !node.dataset.svcExtra.split(" ").includes(svc.id))
     );
+    if (svcStats) svcStats.hidden = !!svc;
+    if (svcTitle) {
+      const text = svc ? L(svc.title) : t("services.title");
+      if (animate && changed && !reduceMotion) scramble(svcTitle, text, 450);
+      else svcTitle.textContent = text;
+    }
+    if (svcCrumb) {
+      svcCrumb.hidden = !svc;
+      svcCrumb.replaceChildren(
+        ...(svc
+          ? [el("a", { href: "#services", text: t("services.crumb") }), " / ", el("span", { text: L(svc.title) })]
+          : [])
+      );
+    }
+    if (svcOthers) {
+      svcOthers.hidden = !svc;
+      svcOthersList.replaceChildren(
+        ...(svc
+          ? (data.services || [])
+              .filter((s) => s.id !== svc.id)
+              .map((s) => el("a", { class: "sec-tab", href: `#services/${s.id}`, text: L(s.title) }))
+          : [])
+      );
+    }
+    if (state.page === "services") {
+      if (brandPath) brandPath.textContent = svc ? `~/services/${svc.id}` : "~/services";
+      if (animate && changed) window.scrollTo({ top: 0, behavior: "instant" });
+      if (changed) {
+        syncServiceScenes();
+        document.dispatchEvent(new CustomEvent("servicechange", { detail: state.sub }));
+      }
+    }
+    syncSvcMenu();
+  }
+
+  // ---------- the "services" menu in the header ----------
+  const svcToggle = $("[data-svc-toggle]");
+  const svcMenu = $("[data-svc-menu]");
+
+  function renderSvcMenu() {
+    if (!svcMenu) return;
+    const list = data.services || [];
+    svcMenu.replaceChildren(
+      el("p", { class: "svc-menu-head", text: `${t("services.title")} · ${list.length}` }),
+      el(
+        "ul",
+        { class: "svc-menu-list" },
+        list.map((s, i) =>
+          el(
+            "li",
+            null,
+            el(
+              "a",
+              { href: `#services/${s.id}`, "data-svc-link": s.id },
+              el("b", { text: String(i + 1).padStart(2, "0") }),
+              el("span", { text: L(s.title) })
+            )
+          )
+        )
+      ),
+      el("a", { class: "svc-menu-all", href: "#services", text: t("services.all") })
+    );
+    syncSvcMenu();
+  }
+
+  function syncSvcMenu() {
+    if (!svcMenu) return;
+    $$("[data-svc-link]", svcMenu).forEach((a) => {
+      if (state.page === "services" && a.dataset.svcLink === state.sub) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
+  function placeSvcMenu() {
+    const header = svcMenu.offsetParent || document.body;
+    const box = header.getBoundingClientRect();
+    const r = svcToggle.getBoundingClientRect();
+    const narrow = window.innerWidth < 700;
+    svcMenu.style.top = `${Math.round(r.bottom - box.top + 8)}px`;
+    if (narrow) {
+      svcMenu.style.left = "12px";
+      svcMenu.style.right = "12px";
+    } else {
+      const width = Math.min(640, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(r.left - box.left - 24, window.innerWidth - width - 12));
+      svcMenu.style.left = `${Math.round(left)}px`;
+      svcMenu.style.right = "auto";
+    }
+  }
+
+  function setSvcMenu(open, focusFirst = false) {
+    if (!svcMenu || !svcToggle) return;
+    if (open && !svcMenu.childElementCount) renderSvcMenu();
+    svcMenu.hidden = !open;
+    svcToggle.setAttribute("aria-expanded", String(open));
+    root.classList.toggle("svc-menu-open", open);
+    if (open) {
+      placeSvcMenu();
+      if (focusFirst) {
+        const first = $("a", svcMenu);
+        if (first) first.focus();
+      }
+    }
+  }
+
+  if (svcToggle && svcMenu) {
+    svcToggle.addEventListener("click", (event) => {
+      event.preventDefault();
+      setSvcMenu(svcMenu.hidden);
+    });
+    svcToggle.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setSvcMenu(true, true);
+      }
+    });
+    svcMenu.addEventListener("click", (event) => {
+      if (event.target.closest("a")) setSvcMenu(false);
+    });
+    svcMenu.addEventListener("keydown", (event) => {
+      const links = $$("a", svcMenu);
+      const i = links.indexOf(document.activeElement);
+      if (event.key === "Escape") {
+        setSvcMenu(false);
+        svcToggle.focus();
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const next = links[(i + (event.key === "ArrowDown" ? 1 : -1) + links.length) % links.length];
+        if (next) next.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!svcMenu.hidden && !event.target.closest("[data-svc-menu], [data-svc-toggle]")) setSvcMenu(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !svcMenu.hidden) setSvcMenu(false);
+    });
+    window.addEventListener("resize", () => !svcMenu.hidden && placeSvcMenu());
+    document.addEventListener("langchange", renderSvcMenu);
+    renderSvcMenu();
+  }
+
+  function renderVoipExtras() {
     const voip = data.voip || {};
     const table = $("[data-voip-compare]");
     if (table && voip.compare) {
@@ -1164,9 +1330,18 @@
     { passive: true }
   );
 
-  function showPage(id, { animate: withAnimation = true } = {}) {
-    id = resolvePage(id) || "home";
-    if (id === state.page) return;
+  function showPage(target, { animate: withAnimation = true } = {}) {
+    const r = route(target) || { page: "home", sub: "" };
+    const id = r.page;
+    // old addresses (#voip, #telephony, #office…) become the canonical #services/<id>
+    const canonical = r.sub ? `${r.page}/${r.sub}` : r.page;
+    if (location.hash && location.hash.slice(1) !== canonical && route(location.hash.slice(1)))
+      history.replaceState(null, "", `#${canonical}`);
+    if (id === state.page) {
+      if (id === "services") showService(r.sub);
+      return;
+    }
+    state.nextSub = r.sub;
     if (withAnimation && state.page && window.TRANSITION && !reduceMotion) {
       const origin = lastPointer || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
       lastPointer = null;
@@ -1181,6 +1356,7 @@
   function applyPage(id, withAnimation) {
     if (id === state.page) return;
     ensurePage(id);
+    if (id === "services") showService(state.nextSub, false);
     const next = $(`[data-page="${id}"]`);
     $$("main [data-page]").forEach((page) => (page.hidden = page !== next));
     state.page = id;
@@ -1190,7 +1366,10 @@
       if (a.getAttribute("href") === `#${id}`) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
-    if (brandPath) brandPath.textContent = id === "home" ? "~" : `~/${id}`;
+    if (brandPath)
+      brandPath.textContent =
+        id === "home" ? "~" : id === "services" && state.sub ? `~/services/${state.sub}` : `~/${id}`;
+    syncSvcMenu();
     if (window.BG) window.BG.setScene(id === "home" ? "home" : "page");
 
     if (id === "home") {
@@ -1209,14 +1388,14 @@
   }
 
   function goTo(id) {
-    const target = id === "top" ? "home" : resolvePage(id) || "home";
+    const target = id === "top" ? "home" : route(id) ? id : "home";
     if (`#${target}` === location.hash) showPage(target);
     else location.hash = target;
   }
 
   window.addEventListener("hashchange", () => {
     const id = location.hash.slice(1);
-    if (id === "" || resolvePage(id)) showPage(id || "home");
+    if (id === "" || route(id)) showPage(id || "home");
   });
 
   const KONAMI = [
@@ -1243,8 +1422,7 @@
   });
 
   const PAGE_RENDER = {
-    services: [renderServicesStats, renderServices],
-    voip: [renderVoip],
+    services: [renderServicesStats, renderServices, renderVoipExtras],
     about: [setupMatrix, setupLogo3d, renderFocus, renderSkillLevels, renderSkills, renderExperience],
     contact: [renderContacts],
   };
@@ -1266,10 +1444,7 @@
 
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
   setTimeout(
-    () =>
-      ["services", "voip", "about", "contact"].forEach((id, i) =>
-        setTimeout(() => idle(() => ensurePage(id)), i * 800)
-      ),
+    () => ["services", "about", "contact"].forEach((id, i) => setTimeout(() => idle(() => ensurePage(id)), i * 800)),
     6000
   );
   document.addEventListener("langchange", () => {
@@ -1533,7 +1708,7 @@
   document.addEventListener("pagechange", (event) => event.detail !== "home" && dropIntroMark());
 
   const startId = location.hash.slice(1);
-  showPage(resolvePage(startId) || "home", { animate: false });
+  showPage(route(startId) ? startId : "home", { animate: false });
   if (state.page === "home" && logo && !reduceMotion) {
     // eclipse → the flower blooms → the wordmark appears → one hard glitch hit → hero
     root.classList.add("intro-lock");

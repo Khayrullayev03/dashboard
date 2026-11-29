@@ -577,6 +577,44 @@
       });
     },
 
+    scs(g, t) {
+      // a 24-port patch panel: links come up one by one, cables drop to wall sockets, a tester checks a line
+      const x0 = 8;
+      const portX = (p) => x0 + 2 + Math.floor(p / 6) * 7 + (p % 6);
+      const lit = Math.min(24, Math.floor((t % 12) * 2.5));
+      g.put(x0, 0, "patch-panel 24p · cat6", 2);
+      g.put(x0, 1, "╔" + "═".repeat(29) + "╗", 2);
+      g.put(x0, 2, "║", 2);
+      g.put(x0 + 30, 2, "║", 2);
+      for (let p = 0; p < 24; p++) g.put(portX(p), 2, p < lit ? "■" : "▪", p < lit ? 1 : 2);
+      g.put(x0, 3, "╚" + "═".repeat(29) + "╝", 2);
+      [
+        [0, "A-01"],
+        [6, "A-07"],
+        [13, "B-02"],
+        [19, "B-08"],
+      ].forEach(([p, label]) => {
+        const x = portX(p);
+        const on = p < lit;
+        g.vline(x, 4, 3, on ? 1 : 2, on ? "┃" : "│");
+        g.put(x - 2, 7, `[${label}]`, on ? 3 : 2);
+      });
+      const k = Math.floor(t / 3);
+      const port = (k % 24) + 1;
+      const phase = (t % 3) / 3;
+      g.put(0, 9, "$", 1);
+      g.put(2, 9, `cable-test --port ${String(port).padStart(2, "0")}`, 0);
+      const pins = Math.min(8, Math.floor(phase * 10));
+      g.put(0, 10, "pins", 2);
+      for (let i = 0; i < 8; i++) g.put(6 + i * 3, 10, i < pins ? String(i + 1) : "·", i < pins ? 3 : 2);
+      if (phase > 0.85) {
+        const metres = (8 + hash(k) * 70).toFixed(1);
+        g.put(0, 11, "PASS", 1);
+        g.put(5, 11, `· ${metres} m · cat6 · 1 Gbit/s`, 3);
+      } else g.put(0, 11, "testing…", 2);
+      g.put(0, 12, `label: A-${String(port).padStart(2, "0")} → patch ${String(port).padStart(2, "0")}`, 2);
+    },
+
     cctv(g, t) {
       const lx = 9;
       const ly = 4;
@@ -810,6 +848,7 @@
     network: 2.2,
     servers: 7,
     cctv: 4.4,
+    scs: 8.8,
     monitoring: 3.2,
     pc: 5,
     cloudpbx: 5,
