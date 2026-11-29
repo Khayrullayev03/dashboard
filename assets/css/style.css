@@ -5217,12 +5217,67 @@ img {
 }
 
 /* ---------- Info: real-time blocks (online, BGP, speed test, service status, sky) ---------- */
-.info-grid + .sub-title,
-.live-online + .sub-title,
-.bgp-live + .net-source + .sub-title,
-.speed-test + .net-source + .sub-title,
-.svc + .net-source + .sub-title {
+.sec-tools + .sub-title {
   margin-top: 44px;
+}
+
+.live-list {
+  padding: 4px 0;
+}
+
+.live-item + .live-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.live-item > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  color: var(--bright);
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.live-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.live-item > summary::before {
+  content: "▸";
+  color: var(--accent);
+  transition: rotate 0.2s ease;
+}
+
+.live-item[open] > summary::before {
+  rotate: 90deg;
+}
+
+.live-item > summary:hover .live-name {
+  color: var(--accent);
+}
+
+.live-item > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.live-src {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.live-item > .net-source {
+  margin: 4px 20px 16px;
+}
+
+.live-body .term-bar {
+  border: 0;
+  background: none;
+  padding: 0 20px;
 }
 
 .term-bar .live {
@@ -5233,10 +5288,7 @@ img {
   color: var(--muted);
 }
 
-.live-online,
-.bgp-live,
-.speed-test,
-.sky {
+.live-body {
   contain: layout paint;
 }
 
@@ -5488,13 +5540,99 @@ img {
   }
 }
 
-/* speed test */
+/* speed test: needle gauge */
+.speed-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px 24px;
+  align-items: center;
+  padding: 6px 20px 0;
+}
+
+@media (min-width: 760px) {
+  .speed-body {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+}
+
+.speed-dial {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.dial-track,
+.dial-fill {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.dial-track {
+  stroke: rgba(255, 255, 255, 0.08);
+}
+
+.dial-fill {
+  stroke: var(--accent);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.45s var(--ease-out);
+}
+
+.dial-tick {
+  stroke: var(--muted);
+  stroke-width: 2;
+}
+
+.dial-mark {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.dial-needle {
+  transform-origin: 120px 120px;
+  transform: rotate(-135deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.dial-needle path {
+  fill: var(--bright);
+}
+
+.dial-hub {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 3;
+}
+
+.dial-value {
+  fill: var(--bright);
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.dial-unit {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.speed-side {
+  min-width: 0;
+}
+
 .speed-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 16px 20px 0;
+  gap: 10px 14px;
 }
 
 .speed-actions .cta-btn {
@@ -5508,74 +5646,69 @@ img {
   translate: none;
 }
 
-.speed-hint {
-  margin: 12px 20px 0;
-}
-
-.speed-where {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
-  margin: 12px 20px 0;
+.speed-caption {
+  min-height: 1.4em;
+  margin: 0;
   color: var(--text);
   font-size: 12.5px;
+  text-align: center;
+}
+
+.speed-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+  margin: 14px 0 0;
+}
+
+.speed-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+}
+
+.speed-row dt {
+  color: var(--muted);
+}
+
+.speed-row dd {
+  margin: 0;
+  color: var(--bright);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.speed-status {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.speed-hint,
+.speed-where {
+  margin: 8px 0 0;
 }
 
 .speed-where:empty {
   display: none;
 }
 
-.speed-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 10px;
-  padding: 16px 20px 0;
-}
-
-.speed-cell {
-  display: grid;
-  gap: 2px;
-  padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-}
-
-.speed-cell.is-live {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-}
-
-.speed-label {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.speed-val {
-  color: var(--bright);
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.speed-download .speed-val,
-.speed-upload .speed-val {
-  font-size: 36px;
-}
-
-.speed-unit {
-  color: var(--text);
-  font-size: 12px;
-}
-
-.speed-status {
-  min-height: 1.6em;
-  margin: 14px 20px 20px;
-  color: var(--text);
-  font-size: 13px;
+@media (max-width: 480px) {
+  .speed-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* service status */
+.live-body[data-svc] {
+  padding: 4px 20px 0;
+}
+
 .svc-head {
   margin: 0 0 14px;
   color: var(--text);

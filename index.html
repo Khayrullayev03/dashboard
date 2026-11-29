@@ -359,12 +359,6 @@
 
           <h3 class="sub-title" data-reveal>
             <span class="sub-mark" aria-hidden="true">▸</span
-            ><span class="sub-text" data-i18n="live.onlineTitle">Кто сейчас на сайте</span>
-          </h3>
-          <div class="term live-online" data-online data-reveal></div>
-
-          <h3 class="sub-title" data-reveal>
-            <span class="sub-mark" aria-hidden="true">▸</span
             ><span class="sub-text" data-i18n="net.mapTitle">Атаки в интернете — прямо сейчас</span>
           </h3>
           <div class="term net-map" data-reveal>
@@ -382,17 +376,6 @@
           <p class="net-source" data-reveal>
             <span data-i18n="net.source">Данные honeypot-сенсоров</span>
             <a href="https://isc.sans.edu/" target="_blank" rel="noopener">SANS Internet Storm Center</a>
-          </p>
-
-          <h3 class="sub-title" data-reveal>
-            <span class="sub-mark" aria-hidden="true">▸</span
-            ><span class="sub-text" data-i18n="live.bgpTitle">Интернет Узбекистана: маршруты вживую</span>
-          </h3>
-          <div class="term bgp-live" data-bgp data-reveal></div>
-          <p class="net-source" data-reveal>
-            <span data-i18n="sec.source">Источники</span>
-            <a href="https://ris-live.ripe.net/" target="_blank" rel="noopener">RIPE RIS Live</a> ·
-            <a href="https://stat.ripe.net/" target="_blank" rel="noopener">RIPEstat</a>
           </p>
 
           <h3 class="sub-title" data-reveal>
@@ -437,25 +420,6 @@
 
           <h3 class="sub-title" data-reveal>
             <span class="sub-mark" aria-hidden="true">▸</span
-            ><span class="sub-text" data-i18n="live.speedTitle">Тест скорости интернета</span>
-          </h3>
-          <div class="term speed-test" data-speed data-reveal></div>
-          <p class="net-source" data-reveal>
-            <span data-i18n="sec.source">Источники</span>
-            <a href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Speed Test</a>
-          </p>
-
-          <h3 class="sub-title" data-reveal>
-            <span class="sub-mark" aria-hidden="true">▸</span
-            ><span class="sub-text" data-i18n="live.svcTitle">Работают ли сервисы прямо сейчас</span>
-          </h3>
-          <div class="svc" data-svc data-reveal></div>
-          <p class="net-source" data-i18n="svc.note" data-reveal>
-            Данные — с официальных страниц статуса самих сервисов.
-          </p>
-
-          <h3 class="sub-title" data-reveal>
-            <span class="sub-mark" aria-hidden="true">▸</span
             ><span class="sub-text" data-i18n="sec.connTitle">Насколько защищено ваше соединение</span>
           </h3>
           <div class="term sec-conn" data-sec-conn data-reveal></div>
@@ -479,14 +443,69 @@
 
           <h3 class="sub-title" data-reveal>
             <span class="sub-mark" aria-hidden="true">▸</span
-            ><span class="sub-text" data-i18n="live.skyTitle">Спутники над Ташкентом — сейчас</span>
+            ><span class="sub-text" data-i18n="live.title">Прямо сейчас</span>
           </h3>
-          <div class="term sky" data-sky data-reveal></div>
-          <p class="net-source" data-reveal>
-            <span data-i18n="sec.source">Источники</span>
-            <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a> ·
-            <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener">satellite.js (SGP4)</a>
-          </p>
+          <div class="term live-list" data-reveal>
+            <details class="live-item">
+              <summary>
+                <span class="live-name" data-i18n="live.onlineTitle">Кто сейчас на сайте</span
+                ><span class="live-src">Supabase Realtime</span>
+              </summary>
+              <div class="live-body" data-online></div>
+              <p class="net-source">
+                <span data-i18n="sec.source">Источники</span>
+                <a href="https://supabase.com/docs/guides/realtime/presence" target="_blank" rel="noopener"
+                  >Supabase Realtime</a
+                >
+              </p>
+            </details>
+            <details class="live-item">
+              <summary>
+                <span class="live-name" data-i18n="live.speedTitle">Тест скорости интернета</span
+                ><span class="live-src">Cloudflare</span>
+              </summary>
+              <div class="live-body" data-speed></div>
+              <p class="net-source">
+                <span data-i18n="sec.source">Источники</span>
+                <a href="https://speed.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Speed Test</a>
+              </p>
+            </details>
+            <details class="live-item">
+              <summary>
+                <span class="live-name" data-i18n="live.svcTitle">Работают ли сервисы прямо сейчас</span
+                ><span class="live-src">13 status pages</span>
+              </summary>
+              <div class="live-body" data-svc></div>
+              <p class="net-source">
+                <span data-i18n="sec.source">Источники</span>
+                <span data-i18n="svc.sources">официальные страницы статуса сервисов</span>
+              </p>
+            </details>
+            <details class="live-item">
+              <summary>
+                <span class="live-name" data-i18n="live.bgpTitle">Интернет Узбекистана: маршруты вживую</span
+                ><span class="live-src">RIPE RIS</span>
+              </summary>
+              <div class="live-body" data-bgp></div>
+              <p class="net-source">
+                <span data-i18n="sec.source">Источники</span>
+                <a href="https://ris-live.ripe.net/" target="_blank" rel="noopener">RIPE RIS Live</a> ·
+                <a href="https://stat.ripe.net/" target="_blank" rel="noopener">RIPEstat</a>
+              </p>
+            </details>
+            <details class="live-item">
+              <summary>
+                <span class="live-name" data-i18n="live.skyTitle">Спутники над Ташкентом — сейчас</span
+                ><span class="live-src">CelesTrak · SGP4</span>
+              </summary>
+              <div class="live-body" data-sky></div>
+              <p class="net-source">
+                <span data-i18n="sec.source">Источники</span>
+                <a href="https://celestrak.org/" target="_blank" rel="noopener">CelesTrak</a> ·
+                <a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener">satellite.js</a>
+              </p>
+            </details>
+          </div>
         </div>
       </section>
 

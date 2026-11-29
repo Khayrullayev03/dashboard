@@ -126,7 +126,7 @@
         );
       grid.append(card);
     });
-    box.append(grid);
+    box.append(grid, el("p", "net-note", t("svc.note")));
   }
 
   function sync() {

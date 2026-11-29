@@ -104,6 +104,20 @@
       "net.updated": "обновлено",
       "net.error": "нет данных — попробуйте позже",
       "live.onlineTitle": "Кто сейчас на сайте",
+      "svc.note":
+        "Проверка раз в 2 минуты; тексты сбоев — как их опубликовал сервис. У Telegram, WhatsApp, Instagram и Microsoft 365 открытых страниц статуса нет.",
+      "speed.hint":
+        "Быстрый — до ~12 МБ, но может занижать скорость выше ~100 Мбит/с. Полный — как speed.cloudflare.com: точнее, но на 100+ Мбит/с может израсходовать 300+ МБ.",
+      "online.note":
+        "Реальные посетители в эту секунду. Город — по IP, примерно (с VPN — город VPN-сервера). Ничего не сохраняется.",
+      "sky.lead":
+        "Считается в браузере по орбитам CelesTrak (модель SGP4). Центр круга — зенит над Ташкентом, край — горизонт.",
+      "bgp.lead":
+        "Настоящие сообщения BGP о сетях Узбекистана, которые прямо сейчас принимают маршрутизаторы RIPE RIS. Анонс — маршрут объявлен или изменился, отзыв — сеть больше недоступна через этого соседа.",
+      "speed.final": "итог",
+      "speed.now": "сейчас",
+      "svc.sources": "официальные страницы статуса самих сервисов",
+      "live.title": "Прямо сейчас",
       "svc.changedOn": "статус менялся: {t}",
       "live.bgpTitle": "Интернет Узбекистана: маршруты вживую",
       "live.speedTitle": "Тест скорости интернета",
@@ -421,6 +435,20 @@
       "net.updated": "yangilandi",
       "net.error": "ma’lumot yo‘q — keyinroq urinib ko‘ring",
       "live.onlineTitle": "Hozir saytda kim bor",
+      "svc.note":
+        "Har 2 daqiqada tekshiriladi; nosozlik matnlari — servis e’lon qilganidek. Telegram, WhatsApp, Instagram va Microsoft 365 da ochiq status sahifasi yo‘q.",
+      "speed.hint":
+        "Tezkor — ~12 MB gacha, lekin ~100 Mbit/s dan yuqorini kamaytirishi mumkin. To‘liq — speed.cloudflare.com kabi: aniqroq, ammo 100+ Mbit/s da 300+ MB sarflashi mumkin.",
+      "online.note":
+        "Aynan shu soniyadagi haqiqiy tashrifchilar. Shahar IP bo‘yicha, taxminan (VPN bilan — VPN serveri shahri). Hech narsa saqlanmaydi.",
+      "sky.lead":
+        "Brauzerda CelesTrak orbitalari bo‘yicha hisoblanadi (SGP4 modeli). Doira markazi — Toshkent ustidagi zenit, cheti — ufq.",
+      "bgp.lead":
+        "O‘zbekiston tarmoqlari haqidagi haqiqiy BGP xabarlari — ularni hozir RIPE RIS routerlari qabul qilmoqda. E’lon — marshrut e’lon qilindi yoki o‘zgardi, qaytarish — tarmoq bu qo‘shni orqali endi mavjud emas.",
+      "speed.final": "yakuniy",
+      "speed.now": "hozir",
+      "svc.sources": "servislarning o‘z rasmiy status sahifalari",
+      "live.title": "Hozir",
       "svc.changedOn": "status o‘zgargan: {t}",
       "live.bgpTitle": "O‘zbekiston interneti: marshrutlar jonli",
       "live.speedTitle": "Internet tezligi testi",
@@ -738,6 +766,20 @@
       "net.updated": "updated",
       "net.error": "no data — please try later",
       "live.onlineTitle": "Who is on the site right now",
+      "svc.note":
+        "Checked every 2 minutes; incident texts are shown as the service published them. Telegram, WhatsApp, Instagram and Microsoft 365 have no open status pages.",
+      "speed.hint":
+        "Quick uses up to ~12 MB but can understate speeds above ~100 Mbit/s. Full matches speed.cloudflare.com: more accurate, but at 100+ Mbit/s it can use 300+ MB.",
+      "online.note":
+        "Real visitors at this very second. The city comes from the IP and is approximate (with a VPN, the VPN server's city). Nothing is stored.",
+      "sky.lead":
+        "Computed in your browser from CelesTrak orbits (the SGP4 model). The centre is the zenith over Tashkent, the edge is the horizon.",
+      "bgp.lead":
+        "Real BGP messages about Uzbekistan's networks that RIPE RIS routers are receiving right now. An announcement means a route was announced or changed; a withdrawal means the network is no longer reachable through that neighbour.",
+      "speed.final": "final",
+      "speed.now": "now",
+      "svc.sources": "each service's own official status page",
+      "live.title": "Right now",
       "svc.changedOn": "status changed on {t}",
       "live.bgpTitle": "Uzbekistan's internet: live routing",
       "live.speedTitle": "Internet speed test",

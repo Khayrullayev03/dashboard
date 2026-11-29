@@ -1,5 +1,6 @@
 // Internet speed test against the nearest Cloudflare server, using Cloudflare's own measurement library
 // (@cloudflare/speedtest, the engine behind speed.cloudflare.com). Loaded only when the visitor presses start.
+// A needle gauge shows the speed of the latest finished request while the test runs, then the final download.
 (function () {
   "use strict";
 
@@ -18,44 +19,73 @@
     { type: "upload", bytes: 1e5, count: 6 },
     { type: "upload", bytes: 1e6, count: 5 },
   ];
-  const COLOS = {
-    TAS: "Ташкент",
-    ALA: "Алматы",
-    NQZ: "Астана",
-    FRU: "Бишкек",
-    DME: "Москва",
-    SVO: "Москва",
-    LED: "Санкт-Петербург",
-    IST: "Стамбул",
-    FRA: "Франкфурт",
-    AMS: "Амстердам",
-    WAW: "Варшава",
-    VIE: "Вена",
-    DXB: "Дубай",
-    BOM: "Мумбаи",
-    SIN: "Сингапур",
-    HEL: "Хельсинки",
-    ARN: "Стокгольм",
-    LHR: "Лондон",
-    TBS: "Тбилиси",
-    EVN: "Ереван",
-    GYD: "Баку",
-  };
+  // gauge scale in Mbit/s: equal steps between these marks, like most speedometers
+  const MARKS = [0, 1, 5, 10, 20, 50, 100, 250, 500, 1000];
+  const SWEEP = 270;
+  const STEP = SWEEP / (MARKS.length - 1);
 
+  const NS = "http://www.w3.org/2000/svg";
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
   };
+  const svg = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, v));
+    if (parent) parent.append(n);
+    return n;
+  };
   const mbps = (bps) => (bps == null || !Number.isFinite(bps) ? "—" : (bps / 1e6).toFixed(bps < 1e7 ? 2 : 1));
   const ms = (v) => (v == null || !Number.isFinite(v) ? "—" : v.toFixed(v < 10 ? 1 : 0));
 
+  function angleFor(mbit) {
+    if (!(mbit > 0)) return -SWEEP / 2;
+    for (let i = 1; i < MARKS.length; i++) {
+      if (mbit <= MARKS[i]) {
+        const f = (mbit - MARKS[i - 1]) / (MARKS[i] - MARKS[i - 1]);
+        return -SWEEP / 2 + (i - 1 + f) * STEP;
+      }
+    }
+    return SWEEP / 2;
+  }
+
+  // ---------- gauge ----------
+  const C = 120;
+  const R = 96;
+  const point = (deg, r) => {
+    const a = (deg * Math.PI) / 180;
+    return [C + r * Math.sin(a), C - r * Math.cos(a)];
+  };
+  const arc = (from, to, r) => {
+    const [x1, y1] = point(from, r);
+    const [x2, y2] = point(to, r);
+    return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+  };
+  const gauge = el("div", "speed-gauge");
+  const face = svg("svg", { viewBox: "0 0 240 200", class: "speed-dial", role: "img" });
+  svg("path", { d: arc(-SWEEP / 2, SWEEP / 2, R), class: "dial-track", pathLength: "100" }, face);
+  const fill = svg("path", { d: arc(-SWEEP / 2, SWEEP / 2, R), class: "dial-fill", pathLength: "100" }, face);
+  MARKS.forEach((m, i) => {
+    const deg = -SWEEP / 2 + i * STEP;
+    const [x1, y1] = point(deg, R - 10);
+    const [x2, y2] = point(deg, R - 2);
+    svg("line", { x1, y1, x2, y2, class: "dial-tick" }, face);
+    const [lx, ly] = point(deg, R - 24);
+    const label = svg("text", { x: lx.toFixed(1), y: ly.toFixed(1), class: "dial-mark" }, face);
+    label.textContent = String(m);
+  });
+  const needle = svg("g", { class: "dial-needle" }, face);
+  svg("path", { d: `M ${C - 4} ${C} L ${C} ${C - R + 14} L ${C + 4} ${C} Z` }, needle);
+  svg("circle", { cx: C, cy: C, r: 7, class: "dial-hub" }, face);
+  const readout = svg("text", { x: C, y: 162, class: "dial-value" }, face);
+  const unitText = svg("text", { x: C, y: 180, class: "dial-unit" }, face);
+  const caption = el("p", "speed-caption");
+  gauge.append(face, caption);
+
   // ---------- layout ----------
-  const bar = el("div", "term-bar");
-  const barState = el("span", "live is-off", "");
-  bar.append(el("span", null, "~/info/speedtest"), barState);
-  const lead = el("p", "speed-lead");
+  const side = el("div", "speed-side");
   const actions = el("div", "speed-actions");
   const quickBtn = el("button", "cta-btn is-primary");
   const fullBtn = el("button", "cta-btn");
@@ -64,11 +94,14 @@
   stopBtn.hidden = true;
   actions.append(quickBtn, fullBtn, stopBtn);
   const hint = el("p", "net-note speed-hint");
-  const where = el("p", "speed-where");
-  const grid = el("div", "speed-grid");
+  const results = el("dl", "speed-results");
   const status = el("p", "speed-status");
   status.setAttribute("aria-live", "polite");
-  box.append(bar, lead, actions, hint, where, grid, status);
+  const where = el("p", "net-note speed-where");
+  side.append(actions, results, status, hint, where);
+  const body = el("div", "speed-body");
+  body.append(gauge, side);
+  box.append(body);
 
   const FIELDS = [
     ["download", "speed.down", "speed.mbps"],
@@ -78,16 +111,6 @@
     ["downLoadedLatency", "speed.loadedDown", "speed.ms"],
     ["upLoadedLatency", "speed.loadedUp", "speed.ms"],
   ];
-  const cells = {};
-  FIELDS.forEach(([key]) => {
-    const cell = el("div", `speed-cell speed-${key}`);
-    const val = el("span", "speed-val", "—");
-    const unit = el("span", "speed-unit");
-    const label = el("span", "speed-label");
-    cell.append(label, val, unit);
-    grid.append(cell);
-    cells[key] = { cell, val, unit, label };
-  });
 
   let engine = null;
   let mode = "";
@@ -100,6 +123,7 @@
   let finished = false;
   let loaded = null;
   let stopped = false;
+  let dial = { bps: null, kind: "" };
 
   function version() {
     const main = document.querySelector('script[src*="assets/js/main.js"]');
@@ -158,6 +182,7 @@
     summary = {};
     used = 0;
     phase = "";
+    dial = { bps: null, kind: "" };
     started = performance.now();
     render();
     if (!meta) whereAmI();
@@ -175,10 +200,11 @@
       render();
     };
     engine.onResultsChange = () => collect();
-    engine.onFinish = (results) => {
-      collect(results);
+    engine.onFinish = (res) => {
+      collect(res);
       finished = true;
       phase = "";
+      dial = { bps: summary.download, kind: "download" };
       render();
     };
     engine.onError = (e) => {
@@ -189,22 +215,28 @@
     render();
   }
 
-  function collect(results) {
-    const r = results || (engine && engine.results);
+  function collect(res) {
+    const r = res || (engine && engine.results);
     if (!r) return;
     try {
       summary = r.getSummary() || {};
       // the library reports 0 when no request lasted long enough to measure latency under load: show "—" instead
       if (!(r.getDownLoadedLatencyPoints() || []).length) delete summary.downLoadedLatency;
       if (!(r.getUpLoadedLatencyPoints() || []).length) delete summary.upLoadedLatency;
-      const pts = [...(r.getDownloadBandwidthPoints() || []), ...(r.getUploadBandwidthPoints() || [])];
-      used = pts.reduce((sum, p) => sum + (Number(p.bytes) || 0), 0);
+      const down = r.getDownloadBandwidthPoints() || [];
+      const up = r.getUploadBandwidthPoints() || [];
+      used = [...down, ...up].reduce((sum, p) => sum + (Number(p.bytes) || 0), 0);
+      // needle: the speed of the most recent request long enough to measure (the library's own 10 ms minimum)
+      if (phase === "download" || phase === "upload") {
+        const last = (phase === "download" ? down : up).filter((p) => p.bps && p.duration >= 10).pop();
+        if (last) dial = { bps: last.bps, kind: phase };
+      }
     } catch (e) {}
     render();
   }
 
   function stop() {
-    if (!engine) return;
+    if (!engine || finished) return;
     try {
       engine.pause();
     } catch (e) {}
@@ -215,7 +247,6 @@
   }
 
   function render() {
-    lead.textContent = t("speed.lead");
     const running = engine && !finished && !error;
     quickBtn.textContent = t(engine && mode === "quick" && finished ? "speed.again" : "speed.quick");
     fullBtn.textContent = t(engine && mode === "full" && finished ? "speed.again" : "speed.full");
@@ -223,35 +254,31 @@
     stopBtn.hidden = !running;
     stopBtn.textContent = t("speed.stop");
     hint.textContent = t("speed.hint");
-    barState.textContent = running ? `● ${t("speed.running")}` : finished ? t("speed.done") : "Cloudflare";
-    barState.classList.toggle("is-off", !running);
 
-    where.textContent = "";
-    if (meta) {
-      const colo = meta.colo
-        ? `${meta.colo}${COLOS[meta.colo] && I18N.lang === "ru" ? " · " + COLOS[meta.colo] : ""}`
-        : "—";
-      where.append(
-        el("span", null, `${t("speed.server")}: Cloudflare ${colo}`),
-        el(
-          "span",
-          null,
-          `${t("speed.you")}: ${[meta.city, meta.country].filter(Boolean).join(", ") || "—"}${meta.isp ? " · " + meta.isp : ""}`
-        )
-      );
-    }
+    const mbit = dial.bps != null && Number.isFinite(dial.bps) ? dial.bps / 1e6 : 0;
+    const deg = angleFor(mbit);
+    needle.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+    const share = (deg + SWEEP / 2) / SWEEP;
+    fill.style.strokeDashoffset = String(100 - share * 100);
+    fill.style.opacity = share > 0.003 ? "1" : "0"; // an empty arc would still draw its round cap as a dot
+    readout.textContent = dial.bps != null ? mbps(dial.bps) : "—";
+    unitText.textContent = t("speed.mbps");
+    caption.textContent = dial.kind
+      ? `${t(dial.kind === "upload" ? "speed.up" : "speed.down")} · ${t(running ? "speed.now" : "speed.final")}`
+      : "";
+    face.setAttribute("aria-label", `${readout.textContent} ${unitText.textContent} ${caption.textContent}`);
+    gauge.classList.toggle("is-running", !!running);
 
+    results.textContent = "";
     FIELDS.forEach(([key, label, unit]) => {
-      const c = cells[key];
-      c.label.textContent = t(label);
       const v = summary[key];
       const known = v != null && Number.isFinite(v);
-      c.unit.textContent = known ? t(unit) : "";
-      c.val.textContent = unit === "speed.mbps" ? mbps(v) : ms(v);
-      c.cell.classList.toggle(
-        "is-live",
-        !!running && phase === (key.startsWith("up") ? "upload" : key.startsWith("down") ? "download" : "latency")
+      const row = el("div", `speed-row speed-${key}`);
+      row.append(
+        el("dt", null, t(label)),
+        el("dd", null, known ? `${unit === "speed.mbps" ? mbps(v) : ms(v)} ${t(unit)}` : "—")
       );
+      results.append(row);
     });
 
     status.textContent = "";
@@ -267,6 +294,10 @@
         mb: (used / 1e6).toFixed(1),
         s: Math.round((performance.now() - started) / 1000),
       });
+
+    where.textContent = meta
+      ? `${t("speed.server")}: Cloudflare ${meta.colo || "—"} · ${t("speed.you")}: ${[meta.city, meta.country].filter(Boolean).join(", ") || "—"}${meta.isp ? " · " + meta.isp : ""}`
+      : "";
   }
 
   quickBtn.addEventListener("click", () => start("quick"));
@@ -274,6 +305,9 @@
   stopBtn.addEventListener("click", stop);
   document.addEventListener("langchange", render);
   document.addEventListener("pageleave", (e) => e.detail && e.detail.from === "info" && stop());
+  // closing the panel stops a running test
+  const panel = box.closest("details");
+  if (panel) panel.addEventListener("toggle", () => !panel.open && stop());
   setInterval(() => engine && !finished && render(), 500);
   render();
 })();
