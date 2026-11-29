@@ -2412,7 +2412,8 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
 }
 
-:root[data-view="home"] .rating {
+/* the rating card lives only under "About" */
+:root:not([data-view="about"]) .rating {
   display: none;
 }
 

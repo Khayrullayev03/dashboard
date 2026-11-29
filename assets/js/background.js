@@ -436,7 +436,9 @@
       const py = y * LINE_PX;
       const fy = y * 0.2 + scroll;
       const rowFrac = y / rows;
-      const starRow = rowFrac < 0.6;
+      const homeSky = scene === "home";
+      const starRow = rowFrac < (homeSky ? 0.72 : 0.6);
+      const starCut = homeSky ? 0.972 : 0.993;
       let dim = "";
       let red = "";
       let hot = "";
@@ -452,9 +454,9 @@
         let fl = 0;
         if (!moonCell(d2, cloudAt(x, y, rowFrac, now))) {
           const h = hash2(x, y);
-          if (starRow && h > 0.993 && d2 > 1.4 && (ip >= 1 || hash2(x * 1.7 + 3.1, y * 2.3 + 7.7) < ip * 1.25)) {
-            const tw = Math.sin(now * 0.002 + h * 60);
-            if (tw > -0.2) sc = tw > 0.85 && h > 0.997 ? "+" : "·";
+          if (starRow && h > starCut && d2 > 1.4 && (ip >= 1 || hash2(x * 1.7 + 3.1, y * 2.3 + 7.7) < ip * 1.25)) {
+            const tw = Math.sin(now * (0.0012 + (h % 0.001) * 2) + h * 60);
+            if (tw > -0.2) sc = tw > 0.75 && h > (homeSky ? 0.99 : 0.996) ? (homeSky && h > 0.997 ? "*" : "+") : "·";
           }
           if (matrix) {
             const drop = drops[x];
@@ -672,12 +674,91 @@
     sctx.globalAlpha = 1;
   }
 
+  // Home page meteor shower: many thin, fast streaks radiating from just above the moon, as if from behind it.
+  let shower = [];
+  function spawnStreak() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const moon = moonGeometry();
+    const rx = moon.cx + moon.R * 0.55;
+    const ry = moon.cy - moon.R * 0.85;
+    let x = 0;
+    let y = 0;
+    for (let i = 0; i < 6; i++) {
+      x = w * 0.25 + Math.random() * w * 0.75;
+      y = Math.random() * h * 0.85;
+      if (Math.hypot(x - moon.cx, y - moon.cy) > moon.R * 1.02 && Math.hypot(x - rx, y - ry) > 60) break;
+    }
+    const a = Math.atan2(y - ry, x - rx) + (Math.random() - 0.5) * 0.25;
+    const speed = 460 + Math.random() * 520;
+    shower.push({
+      x,
+      y,
+      vx: Math.cos(a) * speed,
+      vy: Math.sin(a) * speed,
+      born: performance.now(),
+      life: 700 + Math.random() * 800,
+      len: 90 + Math.random() * 160,
+      w: 1.4 + Math.random() * 1.6,
+    });
+    sky.style.visibility = "visible";
+    if (!skyRaf) skyRaf = requestAnimationFrame(flySky);
+  }
+
+  function drawStreak(m, now) {
+    const t = now - m.born;
+    const fade = Math.min(1, t / 90) * Math.min(1, (m.life - t) / 260);
+    const hx = m.x + (m.vx * t) / 1000;
+    const hy = m.y + (m.vy * t) / 1000;
+    const v = Math.hypot(m.vx, m.vy);
+    const len = m.len * Math.min(1, t / 160);
+    const tx = hx - (m.vx / v) * len;
+    const ty = hy - (m.vy / v) * len;
+    const streak = sctx.createLinearGradient(tx, ty, hx, hy);
+    streak.addColorStop(0, "rgba(242,51,74,0)");
+    streak.addColorStop(0.6, "rgba(242,51,74,0.55)");
+    streak.addColorStop(1, "rgba(255,235,240,0.95)");
+    sctx.globalAlpha = fade;
+    sctx.strokeStyle = streak;
+    sctx.lineWidth = m.w;
+    sctx.lineCap = "round";
+    sctx.beginPath();
+    sctx.moveTo(tx, ty);
+    sctx.lineTo(hx, hy);
+    sctx.stroke();
+    sctx.fillStyle = colors.head;
+    sctx.shadowColor = colors.head;
+    sctx.shadowBlur = lite() ? 0 : 10;
+    sctx.beginPath();
+    sctx.arc(hx, hy, m.w * 1.3, 0, Math.PI * 2);
+    sctx.fill();
+    sctx.shadowBlur = 0;
+    sctx.globalAlpha = 1;
+  }
+
   function flySky(now) {
     sctx.clearRect(0, 0, sky.width, sky.height);
     meteors = meteors.filter((m) => now - m.born < m.life);
+    shower = shower.filter((m) => now - m.born < m.life);
+    shower.forEach((m) => drawStreak(m, now));
     meteors.forEach((m) => drawMeteor(m, now));
-    skyRaf = meteors.length ? requestAnimationFrame(flySky) : 0;
+    skyRaf = meteors.length || shower.length ? requestAnimationFrame(flySky) : 0;
     if (!skyRaf) sky.style.visibility = "hidden";
+  }
+
+  function scheduleShower() {
+    setTimeout(
+      () => {
+        const ready = eclipseProgress(performance.now()) >= 1;
+        if (scene === "home" && ready && !paused && !document.hidden && mode !== "matrix") {
+          spawnStreak();
+          if (!lite() && Math.random() < 0.35) setTimeout(spawnStreak, 80 + Math.random() * 200);
+          if (!lite() && Math.random() < 0.15) setTimeout(spawnStreak, 240 + Math.random() * 260);
+        }
+        scheduleShower();
+      },
+      lite() ? 500 + Math.random() * 700 : 150 + Math.random() * 270
+    );
   }
 
   function scheduleMeteor() {
@@ -705,7 +786,10 @@
   draw(performance.now());
   root.classList.add("bg-ready");
   start();
-  if (!reduceMotion) setTimeout(scheduleMeteor, 1500);
+  if (!reduceMotion) {
+    setTimeout(scheduleMeteor, 1500);
+    setTimeout(scheduleShower, 1500);
+  }
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       resize();
