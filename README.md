@@ -42,7 +42,6 @@ assets/
     netwatch.js   «Инфо»: живая карта атак Kaspersky, сводка атак SANS ISC
     ping.js       «Инфо»: живой пинг до приложений, почты, VPN и провайдеров, полный тест и отчёт
     sectools.js   «Инфо»: оценка соединения, свежие CVE и EPSS, проверка пароля и почты домена, отпечаток браузера, инструменты
-    online.js     кто сейчас на сайте: Supabase Realtime presence (страница, город по IP, устройство), лента входов и переходов
     bgp.js        «Инфо»: маршруты сетей Узбекистана вживую (RIPE RIS Live) и счётчики RIPEstat
     speed.js      «Инфо»: тест скорости через официальную библиотеку Cloudflare (быстрый ~12 МБ / полный)
     svcstatus.js  «Инфо»: статус RingCentral, Zoom, Slack, Discord, TeamViewer, AnyDesk, Cloudflare и др.
