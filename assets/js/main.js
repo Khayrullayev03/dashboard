@@ -1468,8 +1468,11 @@
     if (root.dataset.perf === mode) return;
     root.dataset.perf = mode;
     try {
-      if (auto) sessionStorage.setItem("perfAuto", mode);
-      else localStorage.setItem("perfMode", mode);
+      if (auto) localStorage.setItem("perfAuto", JSON.stringify({ mode, until: Date.now() + 14 * 864e5 }));
+      else {
+        localStorage.setItem("perfMode", mode);
+        localStorage.removeItem("perfAuto");
+      }
     } catch (e) {}
     if (!auto) root.dataset.perfLocked = "1";
     syncPerf();
@@ -1505,12 +1508,12 @@
         bad = fps < 50 || slow > frames * 0.15 ? bad + 1 : 0;
         start = 0;
         windows++;
-        if (bad >= 3) return setPerf("lite", true);
+        if (bad >= 2) return setPerf("lite", true);
         if (windows > 60 && !bad) return;
       }
       requestAnimationFrame(tick);
     };
-    setTimeout(() => requestAnimationFrame(tick), 2500);
+    setTimeout(() => requestAnimationFrame(tick), 1500);
   }
 
   if (perfBtn) perfBtn.addEventListener("click", () => setPerf(isLite() ? "full" : "lite"));

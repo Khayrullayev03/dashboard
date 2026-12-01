@@ -130,6 +130,10 @@ body::after {
   );
 }
 
+[data-perf="lite"] body::after {
+  display: none;
+}
+
 body::before {
   content: "";
   position: fixed;
@@ -309,11 +313,11 @@ main {
     0 34px 80px -44px rgba(0, 0, 0, 0.95);
 }
 
-.term::after {
+.term::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 0;
   padding: 1px;
   border-radius: inherit;
   pointer-events: none;
@@ -696,7 +700,7 @@ main {
 .home-logo {
   width: min(640px, 86vw, 68svh);
   cursor: pointer;
-  filter: drop-shadow(0 0 40px rgba(0, 0, 0, 0.85));
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.35) 70%, transparent);
   animation: flicker 5s steps(1) infinite;
 }
 
@@ -862,7 +866,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 }
 
 .page-home.is-hero [data-hero-item] {
-  animation: hero-in 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: hero-in 0.95s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(var(--d, 0) * 120ms + 420ms);
 }
 
@@ -959,7 +963,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 }
 
 .js [data-reveal].in {
-  animation: rise 0.6s var(--ease-out) both;
+  animation: rise 0.6s var(--ease-out) backwards;
   animation-delay: var(--delay, 0ms);
 }
 
@@ -1162,11 +1166,11 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 }
 
 .panel.is-drawing {
-  animation: draw 0.45s steps(9, end) both;
+  animation: draw 0.45s steps(9, end) backwards;
 }
 
 .panel.is-drawing .snippet pre {
-  animation: draw calc(var(--lines, 6) * 70ms) 0.3s steps(var(--lines, 6), end) both;
+  animation: draw calc(var(--lines, 6) * 70ms) 0.3s steps(var(--lines, 6), end) backwards;
 }
 
 @keyframes draw {
@@ -1302,6 +1306,13 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 .scene {
   grid-area: scene;
   align-self: start;
+}
+
+/* ASCII screens redraw several times a second: on a layer of their own, only the screen is repainted,
+   not the large stretch of page around it (about 6x less raster work on the services page) */
+.scene-screen,
+.office-screen {
+  will-change: transform;
 }
 
 .scene-screen {
@@ -1935,7 +1946,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 }
 
 .js .levels.in .skill-chip {
-  animation: chip-in 0.45s var(--ease-out) both;
+  animation: chip-in 0.45s var(--ease-out) backwards;
   animation-delay: calc(var(--delay, 0ms) + 160ms + var(--i, 0) * 28ms);
 }
 
@@ -1943,12 +1954,10 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.96);
-    filter: blur(2px);
   }
   to {
     opacity: 1;
     transform: none;
-    filter: none;
   }
 }
 
@@ -2755,7 +2764,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 }
 
 .page-home .home-logo .ascii-red {
-  text-shadow: 0 0 calc(14px + var(--beat, 0) * 26px) var(--accent-glow);
+  text-shadow: 0 0 16px var(--accent-glow);
 }
 
 .ascii-bg.is-glitching {
@@ -2876,7 +2885,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 }
 
 .net-grid.is-in .net-row {
-  animation: chip-in 0.45s var(--ease-out) both;
+  animation: chip-in 0.45s var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 60ms + 120ms);
 }
 
@@ -2999,7 +3008,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   font-size: 46px;
   font-weight: 800;
   text-shadow: 0 0 18px color-mix(in srgb, var(--c) 70%, transparent);
-  animation: grade-in 0.8s var(--ease-out) both;
+  animation: grade-in 0.8s var(--ease-out) backwards;
 }
 
 @keyframes grade-in {
@@ -3128,7 +3137,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 
 .sec-vuln.is-in .sec-cve,
 .sec-vuln.is-in .sec-epss-row {
-  animation: chip-in 0.45s var(--ease-out) both;
+  animation: chip-in 0.45s var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 60ms + 120ms);
 }
 
@@ -3318,7 +3327,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   border-radius: inherit;
   background: var(--c);
   box-shadow: 0 0 14px var(--c);
-  animation: strength-in 0.7s var(--ease-out) both;
+  animation: strength-in 0.7s var(--ease-out) backwards;
 }
 
 @keyframes strength-in {
@@ -3615,7 +3624,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 
 .ping-list.is-in .ping-group,
 .ping-list.is-in .ping-row {
-  animation: ping-in 0.5s var(--ease-out) both;
+  animation: ping-in 0.5s var(--ease-out) backwards;
   animation-delay: calc(min(var(--i, 0), 40) * 22ms);
 }
 
@@ -4299,17 +4308,6 @@ html.intro-lock body {
   background: radial-gradient(28% 34% at 30% 35%, rgba(242, 51, 74, 0.3), transparent 70%),
     radial-gradient(26% 32% at 70% 65%, rgba(150, 20, 70, 0.34), transparent 70%),
     radial-gradient(22% 26% at 58% 28%, rgba(255, 120, 140, 0.18), transparent 70%);
-  animation: guest-aurora 18s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-@keyframes guest-aurora {
-  0% {
-    transform: translate3d(-6%, -4%, 0) rotate(0deg) scale(1);
-  }
-  100% {
-    transform: translate3d(6%, 5%, 0) rotate(18deg) scale(1.12);
-  }
 }
 
 /* "★ Legend": comments of 300+ characters */
@@ -4326,8 +4324,8 @@ html.intro-lock body {
     conic-gradient(from var(--gb-spin), var(--accent), #ffcf6b, #ff8c9a, var(--accent)) border-box;
   box-shadow: 0 0 30px -8px rgba(255, 190, 90, 0.45);
   animation:
-    chip-in 0.45s var(--ease-out) both,
-    gb-spin 5s linear infinite;
+    chip-in 0.45s var(--ease-out) backwards,
+    gb-spin 5s steps(75) infinite;
 }
 
 @keyframes gb-spin {
@@ -4363,19 +4361,21 @@ html.intro-lock body {
   color: #ffcf6b;
 }
 
-/* comment cards scrolled off screen (or on a hidden page) pause every animation inside them */
-.guest-entry.is-idle,
+/* comment cards scrolled off screen (or on a hidden page): the decorations inside stop and drop their layers,
+   the card finishes its entry animation and pauses its border spin */
 .guest-entry.is-idle * {
-  animation-play-state: paused !important;
+  animation: none !important;
 }
 
-[data-perf="lite"] .guest-aurora,
+.guest-entry.is-idle {
+  animation-play-state: running, paused !important;
+}
+
 [data-perf="lite"] .guest-entry.is-legend {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guest-aurora,
   .guest-entry.is-legend {
     animation: none;
   }
@@ -4457,7 +4457,7 @@ html.intro-lock body {
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--code-bg);
-  animation: chip-in 0.2s var(--ease-out) both;
+  animation: chip-in 0.2s var(--ease-out) backwards;
 }
 
 .guest-emoji-panel[hidden] {
@@ -4509,7 +4509,7 @@ html.intro-lock body {
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--lg-radius-sm);
   background: rgba(8, 6, 8, 0.66);
-  animation: chip-in 0.45s var(--ease-out) both;
+  animation: chip-in 0.45s var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * 40ms);
 }
 
@@ -4566,7 +4566,7 @@ html.intro-lock body {
 }
 
 .guest-test-body.is-in {
-  animation: rise 0.45s var(--ease-out) both;
+  animation: rise 0.45s var(--ease-out) backwards;
 }
 
 .guest-progress {
@@ -4774,12 +4774,14 @@ html.intro-lock body {
   );
   background-size: 200% 100%;
   pointer-events: none;
-  animation: sch-sweep 0.9s var(--ease-out) both;
+  opacity: 0;
+  animation: sch-sweep 0.9s var(--ease-out) backwards;
 }
 
 @keyframes sch-sweep {
   from {
     background-position: 150% 0;
+    opacity: 1;
   }
   to {
     background-position: -50% 0;
@@ -4816,7 +4818,7 @@ html.intro-lock body {
 }
 
 .sch-zone {
-  animation: sch-fade 0.6s ease-out both;
+  animation: sch-fade 0.6s ease-out backwards;
   animation-delay: calc(var(--d) * 80ms);
 }
 
@@ -4849,7 +4851,7 @@ html.intro-lock body {
 .sch-link.k-e1,
 .sch-link.k-data {
   stroke-dashoffset: 0;
-  animation: sch-fade 0.8s ease-out both;
+  animation: sch-fade 0.8s ease-out backwards;
   animation-delay: calc(150ms + var(--d) * 70ms);
 }
 
@@ -4972,7 +4974,7 @@ html.intro-lock body {
 .sch-pop {
   transform-box: fill-box;
   transform-origin: 50% 30%;
-  animation: sch-pop 0.55s var(--ease-out) both;
+  animation: sch-pop 0.55s var(--ease-out) backwards;
   animation-delay: calc(var(--d) * 70ms);
 }
 
@@ -5155,7 +5157,7 @@ html.intro-lock body {
 
 .sch-cap-title.is-in,
 .sch-cap-text.is-in {
-  animation: rise 0.45s var(--ease-out) both;
+  animation: rise 0.45s var(--ease-out) backwards;
 }
 
 .sch-cap-text.is-in {
@@ -5252,7 +5254,7 @@ html.intro-lock body {
 
 .sch-log-line.is-new {
   color: #e9ffc2;
-  animation: rise 0.4s var(--ease-out) both;
+  animation: rise 0.4s var(--ease-out) backwards;
   animation-delay: calc(var(--i) * 40ms);
 }
 
@@ -5286,7 +5288,7 @@ html.intro-lock body {
 
 .sch-hdr dd.is-new {
   color: #fff;
-  animation: sch-flash 1.4s ease-out both;
+  animation: sch-flash 1.4s ease-out backwards;
 }
 
 @keyframes sch-flash {
@@ -6084,8 +6086,8 @@ a.svc-name:hover {
     0 0 36px -6px rgba(110, 210, 255, 0.6),
     inset 0 0 26px -12px rgba(110, 210, 255, 0.5);
   animation:
-    chip-in 0.45s var(--ease-out) both,
-    gb-spin 6s linear infinite;
+    chip-in 0.45s var(--ease-out) backwards,
+    gb-spin 6s steps(90) infinite;
 }
 
 .guest-entry.is-angel > .guest-meta,
@@ -6283,8 +6285,8 @@ a.svc-name:hover {
     0 0 36px -6px rgba(255, 77, 109, 0.55),
     inset 0 0 26px -12px rgba(255, 143, 163, 0.5);
   animation:
-    chip-in 0.45s var(--ease-out) both,
-    gb-spin 6s linear infinite;
+    chip-in 0.45s var(--ease-out) backwards,
+    gb-spin 6s steps(90) infinite;
 }
 
 .guest-entry.is-rose > .guest-meta,
@@ -6459,6 +6461,11 @@ a.svc-name:hover {
   box-shadow:
     0 0 30px -8px var(--t-glow),
     inset 0 0 22px -12px var(--t-glow);
+}
+
+.guest-entry.is-themed {
+  animation: chip-in 0.45s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
 }
 
 .guest-entry.is-themed > .guest-meta,
@@ -7036,9 +7043,9 @@ a.svc-name:hover {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 520px;
-  height: 520px;
-  margin: -260px 0 0 -260px;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
   background: radial-gradient(closest-side at 35% 45%, rgba(247, 37, 133, 0.28), transparent),
     radial-gradient(closest-side at 65% 55%, rgba(67, 97, 238, 0.3), transparent),
     radial-gradient(closest-side at 50% 50%, rgba(157, 78, 221, 0.22), transparent);
@@ -7136,20 +7143,18 @@ a.svc-name:hover {
   left: -30%;
   width: 160%;
   height: 46%;
-  border-radius: 50%;
-  filter: blur(14px);
   opacity: 0.5;
   animation: au-drift 9s ease-in-out infinite alternate;
 }
 
 .au-band.is-a {
   top: -4%;
-  background: linear-gradient(90deg, transparent, #2ef2a0 30%, #00b3ff 60%, transparent);
+  background: radial-gradient(50% 50% at 50% 50%, #2ef2a0, rgba(0, 179, 255, 0.6) 45%, transparent 75%);
 }
 
 .au-band.is-b {
   top: 22%;
-  background: linear-gradient(90deg, transparent, #a66cff 25%, #2ef2a0 65%, transparent);
+  background: radial-gradient(50% 50% at 45% 50%, #a66cff, rgba(46, 242, 160, 0.6) 45%, transparent 75%);
   opacity: 0.35;
   animation-duration: 12s;
   animation-direction: alternate-reverse;
@@ -7157,7 +7162,7 @@ a.svc-name:hover {
 
 .au-band.is-c {
   top: 46%;
-  background: linear-gradient(90deg, transparent 10%, #00b3ff 45%, transparent 85%);
+  background: radial-gradient(45% 50% at 50% 50%, #00b3ff, transparent 75%);
   opacity: 0.22;
   animation-duration: 15s;
 }
@@ -7473,8 +7478,8 @@ a.svc-name:hover {
     0 0 34px -6px rgba(224, 170, 255, 0.5),
     inset 0 0 24px -12px rgba(255, 205, 178, 0.45);
   animation:
-    chip-in 0.45s var(--ease-out) both,
-    gb-spin 6s linear infinite;
+    chip-in 0.45s var(--ease-out) backwards,
+    gb-spin 6s steps(90) infinite;
 }
 
 .guest-entry.is-cat > .guest-meta,

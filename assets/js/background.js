@@ -422,7 +422,7 @@
     const moved =
       !layerGeo ||
       Math.abs(moon.cx - layerGeo.cx) + Math.abs(moon.cy - layerGeo.cy) + Math.abs(moon.R - layerGeo.R) > 0.5;
-    if (moved || (e > 0 && ip > 0) || now - layerAt > (lite() ? 240 : 140)) {
+    if (moved || (e > 0 && ip > 0) || now - layerAt > (lite() ? 300 : 200)) {
       drawMoon(now, moon, art, e);
       layerAt = now;
       layerGeo = moon;
@@ -550,7 +550,7 @@
   function interval() {
     const low = lite();
     if (live || (eclipse.start > 0 && eclipse.start !== Infinity)) return low ? 50 : 33;
-    const base = scene === "home" ? (low ? 60 : 40) : low ? 120 : 70;
+    const base = scene === "home" ? (low ? 70 : 50) : low ? 240 : 140;
     return cost > 14 ? Math.min(160, base * 1.8) : base;
   }
   function loop(now) {
@@ -602,7 +602,7 @@
   sky.style.visibility = "hidden";
 
   function sizeSky() {
-    const dpr = lite() ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = lite() ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
     sky.width = Math.round(window.innerWidth * dpr);
     sky.height = Math.round(window.innerHeight * dpr);
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -663,14 +663,17 @@
         hy - uy * i * step
       );
     }
-    sctx.globalAlpha = fade;
-    sctx.shadowColor = colors.head;
-    sctx.shadowBlur = lite() ? 0 : 28;
     sctx.fillStyle = colors.head;
+    if (!lite()) {
+      sctx.globalAlpha = fade * 0.18;
+      sctx.beginPath();
+      sctx.arc(hx + ux * 4, hy + uy * 4, 13, 0, Math.PI * 2);
+      sctx.fill();
+    }
+    sctx.globalAlpha = fade;
     sctx.beginPath();
     sctx.arc(hx + ux * 4, hy + uy * 4, 3.6, 0, Math.PI * 2);
     sctx.fill();
-    sctx.shadowBlur = 0;
     sctx.globalAlpha = 1;
   }
 
@@ -727,12 +730,16 @@
     sctx.lineTo(hx, hy);
     sctx.stroke();
     sctx.fillStyle = colors.head;
-    sctx.shadowColor = colors.head;
-    sctx.shadowBlur = lite() ? 0 : 10;
+    if (!lite()) {
+      sctx.globalAlpha = fade * 0.22;
+      sctx.beginPath();
+      sctx.arc(hx, hy, m.w * 3.4, 0, Math.PI * 2);
+      sctx.fill();
+      sctx.globalAlpha = fade;
+    }
     sctx.beginPath();
     sctx.arc(hx, hy, m.w * 1.3, 0, Math.PI * 2);
     sctx.fill();
-    sctx.shadowBlur = 0;
     sctx.globalAlpha = 1;
   }
 

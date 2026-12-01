@@ -114,9 +114,27 @@
     frameBox.classList.remove("is-ready");
   }
 
+  // The attack map is a full 3D globe: it runs only while its box is on screen, and is unloaded
+  // 3 seconds after it scrolls away (it comes back when it is scrolled into view again).
+  let mapSeen = false;
+  const mapWatch =
+    frameBox && "IntersectionObserver" in window
+      ? new IntersectionObserver(([entry]) => {
+          mapSeen = entry.isIntersecting;
+          clearTimeout(unloadTimer);
+          if (document.documentElement.dataset.view !== "info") return;
+          if (mapSeen) showMap();
+          else unloadTimer = setTimeout(() => !mapSeen && unloadFrame(), 3000);
+        })
+      : null;
+  if (mapWatch) mapWatch.observe(frameBox);
+
+  // It starts by itself only on a computer in the full mode; phones, tablets and lite mode get a button
+  const bigScreen = window.matchMedia("(pointer: fine) and (min-width: 1024px)");
   function showMap() {
     clearTimeout(unloadTimer);
-    if (mapWanted || document.documentElement.dataset.perf !== "lite") loadFrame();
+    if (mapWatch && !mapSeen) return;
+    if (mapWanted || (bigScreen.matches && document.documentElement.dataset.perf !== "lite")) loadFrame();
     else offerFrame();
   }
 

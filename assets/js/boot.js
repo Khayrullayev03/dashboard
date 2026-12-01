@@ -22,10 +22,11 @@
   var saved = null;
   var auto = null;
   try {
-    // "perfMode" is a choice made with the button; "perfAuto" is the site's own switch after slow frames and
-    // lasts only for this tab. The old "perf" key kept automatic switches forever, so it is dropped.
+    // "perfMode" is a choice made with the button and is kept; "perfAuto" is the site's own switch after slow
+    // frames and is kept for 14 days, then the site tries the full mode again.
     saved = localStorage.getItem("perfMode");
-    auto = sessionStorage.getItem("perfAuto");
+    var a = JSON.parse(localStorage.getItem("perfAuto") || "null");
+    if (a && a.until > Date.now()) auto = a.mode;
     localStorage.removeItem("perf");
   } catch (e) {}
   var weak =
