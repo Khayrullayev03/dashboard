@@ -5909,51 +5909,127 @@ a.svc-name:hover {
   text-decoration: none;
 }
 
-/* "angel" frame: a blue shimmering border with wings, given by the site owner to a comment */
+/* "angel" frame: given by the site owner to a comment — a sky with clouds inside a shimmering blue border,
+   a wing on each side and a shining star on top */
 .guest-entry.is-angel {
+  --wing: clamp(50px, 7vw, 86px);
   position: relative;
-  margin-top: 30px;
-  padding-top: 24px;
+  margin: 30px calc(var(--wing) - 14px) 6px;
+  padding: 34px 16px 16px;
   border: 2px solid transparent;
   background:
-    linear-gradient(rgba(6, 12, 20, 0.94), rgba(6, 12, 20, 0.94)) padding-box,
+    linear-gradient(180deg, #0d2c52, #071628 75%) padding-box,
     conic-gradient(from var(--gb-spin), #6ed2ff, #e6f8ff, #3a8dff, #9fe3ff, #6ed2ff) border-box;
   box-shadow:
-    0 0 34px -6px rgba(110, 210, 255, 0.55),
+    0 0 36px -6px rgba(110, 210, 255, 0.6),
     inset 0 0 26px -12px rgba(110, 210, 255, 0.5);
   animation:
     chip-in 0.45s var(--ease-out) both,
     gb-spin 6s linear infinite;
 }
 
-.guest-entry.is-angel .guest-msg {
-  color: #e9f7ff;
+.guest-entry.is-angel > .guest-meta,
+.guest-entry.is-angel > .guest-msg {
+  position: relative;
+  z-index: 1;
 }
 
-.guest-wings {
+.guest-entry.is-angel .guest-msg {
+  color: #eef9ff;
+  text-shadow: 0 1px 6px rgba(4, 14, 28, 0.9);
+}
+
+/* the sky: two layers of soft clouds drifting at different speeds, plus twinkles */
+.angel-sky {
   position: absolute;
-  top: -27px;
-  left: 50%;
-  width: 150px;
-  height: 42px;
-  translate: -50% 0;
-  overflow: visible;
-  filter: drop-shadow(0 0 8px rgba(110, 210, 255, 0.75));
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
   pointer-events: none;
 }
 
-.guest-wing {
-  transform-origin: 72px 27px;
-  animation: guest-flap 2.8s ease-in-out infinite;
+.angel-clouds {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  background-repeat: repeat-x;
+  background-size: 50% 100%;
+  will-change: transform;
 }
 
-.guest-wing-shape {
-  fill: #dff5ff;
+.angel-clouds.is-far {
+  opacity: 0.75;
+  background-image: radial-gradient(22% 18% at 25% 30%, rgba(210, 236, 255, 0.35), transparent 70%),
+    radial-gradient(28% 20% at 40% 34%, rgba(210, 236, 255, 0.28), transparent 70%),
+    radial-gradient(18% 16% at 60% 18%, rgba(210, 236, 255, 0.3), transparent 70%),
+    radial-gradient(20% 18% at 76% 26%, rgba(210, 236, 255, 0.24), transparent 70%);
+  animation: angel-drift 70s linear infinite;
+}
+
+.angel-clouds.is-near {
+  background-image: radial-gradient(30% 22% at 32% 86%, rgba(225, 243, 255, 0.4), transparent 70%),
+    radial-gradient(22% 18% at 46% 94%, rgba(225, 243, 255, 0.36), transparent 70%),
+    radial-gradient(34% 24% at 62% 88%, rgba(225, 243, 255, 0.38), transparent 70%),
+    radial-gradient(20% 16% at 78% 80%, rgba(225, 243, 255, 0.3), transparent 70%),
+    radial-gradient(26% 22% at 50% 60%, rgba(225, 243, 255, 0.14), transparent 70%);
+  animation: angel-drift 38s linear infinite;
+}
+
+@keyframes angel-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.angel-spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(190, 235, 255, 0.9);
+  opacity: 0.2;
+  animation: angel-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes angel-twinkle {
+  50% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+}
+
+/* wings on both sides, flapping from the edge of the card */
+.angel-wing {
+  position: absolute;
+  top: -6px;
+  width: var(--wing);
+  height: calc(var(--wing) * 0.95);
+  overflow: visible;
+  filter: drop-shadow(0 0 7px rgba(110, 210, 255, 0.75));
+  pointer-events: none;
+}
+
+.angel-wing.is-left {
+  left: calc(var(--wing) * -1 + 10px);
+}
+
+.angel-wing.is-right {
+  right: calc(var(--wing) * -1 + 10px);
+}
+
+.angel-flap {
+  transform-origin: 70px 44px;
+  animation: angel-flap 2.6s ease-in-out infinite;
+}
+
+.angel-wing-shape {
+  fill: #e2f6ff;
   stroke: #6ed2ff;
   stroke-width: 1.2;
 }
 
-.guest-wing-lines {
+.angel-wing-lines {
   fill: none;
   stroke: #6ed2ff;
   stroke-width: 0.9;
@@ -5961,30 +6037,72 @@ a.svc-name:hover {
   opacity: 0.75;
 }
 
-.guest-halo {
-  fill: none;
-  stroke: #bff0ff;
-  stroke-width: 1.6;
-}
-
-.guest-wing-star {
-  fill: #ffffff;
-}
-
-@keyframes guest-flap {
+@keyframes angel-flap {
   50% {
-    transform: rotate(-9deg);
+    transform: rotate(-14deg) scale(0.94);
   }
 }
 
+/* the shining star on top of the frame */
+.angel-star {
+  position: absolute;
+  top: -31px;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  translate: -50% 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.angel-star-glow {
+  fill: rgba(150, 220, 255, 0.35);
+  filter: blur(6px);
+  transform-origin: 0 0;
+  animation: angel-pulse 2.2s ease-in-out infinite;
+}
+
+.angel-star-rays {
+  stroke: #cdefff;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.85;
+  transform-origin: 0 0;
+  animation: angel-rays 9s linear infinite;
+}
+
+.angel-star-core {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 4px #9fe3ff) drop-shadow(0 0 10px #6ed2ff);
+  transform-origin: 0 0;
+  animation: angel-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes angel-rays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes angel-pulse {
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* weak devices: the cheap transform animations (clouds, wings, star) stay; the repainting ones stop */
 [data-perf="lite"] .guest-entry.is-angel,
-[data-perf="lite"] .guest-wing {
+[data-perf="lite"] .angel-spark,
+[data-perf="lite"] .angel-star-glow {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .guest-entry.is-angel,
-  .guest-wing {
+  .angel-clouds,
+  .angel-spark,
+  .angel-flap,
+  .angel-star * {
     animation: none;
   }
 }

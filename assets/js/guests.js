@@ -465,36 +465,65 @@
     frame: r.frame === "angel" ? "angel" : "",
   });
 
-  // two feathered wings with a halo, drawn as SVG (the right wing mirrors the left one)
+  // "angel" frame decor: a sky with drifting clouds and twinkles inside the card, a wing on each side
+  // and a shining star on top. Positions of the twinkles come from the comment id, so they never jump.
+  const NS = "http://www.w3.org/2000/svg";
+  // an angel wing spreading up and out from its root at (70, 44), with four feather tips
   const WING =
-    "M72 27C61 15 41 6 8 8C20 12 26 14 31 16C19 16 11 19 4 23C17 23 25 23 32 25C22 27 15 31 10 35C26 34 40 31 50 31C58 32 66 31 72 27Z";
-  function wings() {
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 160 44");
-    svg.setAttribute("class", "guest-wings");
-    svg.setAttribute("aria-hidden", "true");
-    const add = (parent, tag, attrs) => {
-      const n = document.createElementNS(NS, tag);
-      Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
-      parent.append(n);
-      return n;
-    };
-    [false, true].forEach((mirror) => {
-      const outer = add(svg, "g", mirror ? { transform: "translate(160 0) scale(-1 1)" } : {});
-      const flap = add(outer, "g", { class: "guest-wing" });
-      add(flap, "path", { d: WING, class: "guest-wing-shape" });
-      add(flap, "path", {
-        d: "M70 27C56 21 40 16 18 13M68 28C52 26 36 24 16 23M66 29C52 30 38 31 22 32",
-        class: "guest-wing-lines",
-      });
-    });
-    add(svg, "ellipse", { cx: 80, cy: 9, rx: 11, ry: 3.6, class: "guest-halo" });
-    add(svg, "path", {
-      d: "M80 19L82.6 25.4L89 28L82.6 30.6L80 37L77.4 30.6L71 28L77.4 25.4Z",
-      class: "guest-wing-star",
+    "M70 44C58 26 36 10 6 4C16 14 20 18 22 22C12 24 8 28 6 32C18 33 24 34 28 36C18 40 14 46 12 52C24 50 32 48 38 48C30 54 28 60 28 66C40 60 52 54 70 44Z";
+  const svgEl = (parent, tag, attrs) => {
+    const n = document.createElementNS(NS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, v));
+    if (parent) parent.append(n);
+    return n;
+  };
+  function wing(side) {
+    const svg = svgEl(null, "svg", { viewBox: "0 0 76 72", class: `angel-wing is-${side}`, "aria-hidden": "true" });
+    const outer = svgEl(svg, "g", side === "right" ? { transform: "translate(76 0) scale(-1 1)" } : {});
+    const flap = svgEl(outer, "g", { class: "angel-flap" });
+    svgEl(flap, "path", { d: WING, class: "angel-wing-shape" });
+    svgEl(flap, "path", {
+      d: "M68 44C52 34 34 22 16 12M66 45C50 40 34 36 14 32M64 46C50 46 40 48 24 52M62 47C52 52 44 56 34 62",
+      class: "angel-wing-lines",
     });
     return svg;
+  }
+  function shiningStar() {
+    const svg = svgEl(null, "svg", { viewBox: "-30 -30 60 60", class: "angel-star", "aria-hidden": "true" });
+    svgEl(svg, "circle", { r: 16, class: "angel-star-glow" });
+    const rays = svgEl(svg, "g", { class: "angel-star-rays" });
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      const r1 = 9;
+      const r2 = k % 2 ? 22 : 28;
+      svgEl(rays, "line", {
+        x1: (Math.cos(a) * r1).toFixed(1),
+        y1: (Math.sin(a) * r1).toFixed(1),
+        x2: (Math.cos(a) * r2).toFixed(1),
+        y2: (Math.sin(a) * r2).toFixed(1),
+      });
+    }
+    svgEl(svg, "path", {
+      d: "M0 -15L3.6 -3.6L15 0L3.6 3.6L0 15L-3.6 3.6L-15 0L-3.6 -3.6Z",
+      class: "angel-star-core",
+    });
+    return svg;
+  }
+  function angelDecor(seed) {
+    const sky = el("div", "angel-sky");
+    sky.setAttribute("aria-hidden", "true");
+    sky.append(el("span", "angel-clouds is-far"), el("span", "angel-clouds is-near"));
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    for (let k = 0; k < 9; k++) {
+      h = (h * 1103515245 + 12345) >>> 0;
+      const spark = el("span", "angel-spark");
+      spark.style.left = `${4 + (h % 92)}%`;
+      spark.style.top = `${24 + ((h >>> 8) % 68)}%`;
+      spark.style.animationDelay = `${((h >>> 16) % 30) / 10}s`;
+      sky.append(spark);
+    }
+    return [sky, wing("left"), wing("right"), shiningStar()];
   }
 
   const nickColor = (nick) => {
@@ -605,7 +634,7 @@
       const legend = !angel && e.text.length >= LEGEND;
       const li = el("li", `guest-entry${legend ? " is-legend" : ""}${angel ? " is-angel" : ""}`);
       li.style.setProperty("--i", Math.min(i, 12));
-      if (angel) li.append(wings());
+      if (angel) li.append(...angelDecor(e.id));
       const meta = el("div", "guest-meta");
       const who = el("span", "guest-who", e.nick);
       who.style.color = angel ? "#9fe3ff" : legend ? "#ffcf6b" : nickColor(e.nick);
