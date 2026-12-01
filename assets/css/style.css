@@ -2670,6 +2670,12 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   margin: auto 18px 18px;
 }
 
+/* pentest: the authorization note is the important one, give it a clear accent */
+.pentest-consent {
+  border-left-color: var(--accent);
+  color: var(--text);
+}
+
 .viz {
   flex: 1;
   align-self: stretch;

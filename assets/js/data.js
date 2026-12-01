@@ -765,6 +765,40 @@ window.PORTFOLIO = {
       },
     },
     {
+      id: "pentest",
+      scene: "pentest",
+      feature: "pentest",
+      title: { ru: "Тест на проникновение", uz: "Kirib borish testi (pentest)", en: "Penetration testing" },
+      desc: {
+        ru: "Проверяю защиту так, как это сделал бы реальный злоумышленник, но строго по договору и с письменного разрешения владельца. Прохожу путь от разведки до получения доступа, фиксирую каждый шаг и отдаю отчёт с находками по уровню риска (CVSS) и планом устранения. Работаю только по согласованному списку целей.",
+        uz: "Himoyani haqiqiy buzg‘unchi kabi tekshiraman, lekin faqat shartnoma va egasining yozma ruxsati bilan. Razvedkadan kirishni qo‘lga kiritishgacha bo‘lgan yo‘lni bosib o‘taman, har bir qadamni qayd etaman va xavf darajasi (CVSS) bo‘yicha topilmalar hamda bartaraf etish rejasi bilan hisobot beraman. Faqat kelishilgan maqsadlar ro‘yxati bo‘yicha ishlayman.",
+        en: "I test the defences the way a real attacker would, but strictly under contract and with the owner's written permission. I go from reconnaissance to gaining access, record every step and hand over a report with findings rated by risk (CVSS) and a fix plan. I work only within the agreed list of targets.",
+      },
+      points: {
+        ru: [
+          "Только по договору и письменному разрешению владельца",
+          "Внешний и внутренний периметр, веб-приложения, Wi-Fi",
+          "Разведка, поиск и проверка уязвимостей",
+          "Контролируемая эксплуатация и анализ последствий",
+          "Отчёт с оценкой CVSS и планом устранения",
+        ],
+        uz: [
+          "Faqat shartnoma va egasining yozma ruxsati bilan",
+          "Tashqi va ichki perimetr, veb-ilovalar, Wi-Fi",
+          "Razvedka, zaifliklarni topish va tekshirish",
+          "Nazorat ostidagi ekspluatatsiya va oqibatlar tahlili",
+          "CVSS bahosi va bartaraf etish rejasi bilan hisobot",
+        ],
+        en: [
+          "Only under contract and the owner's written permission",
+          "External and internal perimeter, web apps, Wi-Fi",
+          "Reconnaissance, finding and verifying vulnerabilities",
+          "Controlled exploitation and impact analysis",
+          "A report with CVSS ratings and a remediation plan",
+        ],
+      },
+    },
+    {
       id: "servers",
       scene: "servers",
       title: {

@@ -525,6 +525,76 @@
     },
 
     // Network audit: find the devices, check them one by one (✓ ok · ! warning · ✕ critical), add up a health score
+    // Penetration test (authorized, by contract): walk a kill-chain recon → access → privesc → domain admin,
+    // log each finding by severity and end with a CVSS-rated report. Sample data — not a real target.
+    pentest(g, t) {
+      const c = t % 16;
+      const SEV = ["✕", "!", "•", "·"]; // crit · high · med · low
+      const SCOL = [1, 1, 3, 2];
+      const SCORE = [9.1, 8.1, 5.4, 3.1];
+      const stages = [
+        { box: "[recon]", x: 0, tool: "osint", sev: 2, note: "3 services exposed to internet" },
+        { box: "[access]", x: 12, tool: "web·sqli", sev: 0, note: "auth bypass on /admin · SQLi" },
+        { box: "[privesc]", x: 25, tool: "misconfig", sev: 1, note: "unquoted service path → SYSTEM" },
+        { box: "[ DA ]", x: 39, tool: "kerberoast", sev: 0, note: "domain admin via kerberoast" },
+      ];
+      const spin = "|/-\\"[Math.floor(t * 10) % 4];
+      const checkAt = (i) => 2.2 + i * 2.3;
+      const done = (i) => c >= checkAt(i) + 1;
+      let cur = -1;
+      for (let i = 0; i < stages.length; i++) if (c >= checkAt(i)) cur = i;
+
+      const cmd = "$ pentest --authorized";
+      g.put(0, 0, cmd.slice(0, Math.ceil(clamp(c / 0.7) * cmd.length)), 0);
+      g.put(0, 0, "$", 1);
+      const prog = clamp((c - 0.7) / 10.5);
+      g.put(30, 0, "[", 2);
+      g.bar(31, 0, 9, prog, 1, 2, "▓", "░");
+      g.put(40, 0, "]", 2);
+      g.put(41, 0, `${Math.round(prog * 100)}%`.padStart(4), prog >= 1 ? 3 : 2);
+
+      stages.forEach((s, i) => {
+        const active = i === cur && !done(i);
+        g.put(s.x, 2, s.box, active ? 1 : done(i) ? 0 : 2);
+        g.put(s.x + 1, 3, s.tool, done(i) ? 2 : active ? 1 : 5);
+      });
+      [
+        [8, 1],
+        [21, 2],
+        [35, 3],
+      ].forEach(([cx, to]) => {
+        g.put(cx, 2, "──▸", c >= checkAt(to) - 0.3 ? 0 : 2);
+        if (!done(to) && c >= checkAt(to - 1) && c < checkAt(to)) {
+          const p = clamp((c - checkAt(to - 1)) / (checkAt(to) - checkAt(to - 1)));
+          g.put(cx + Math.round(p * 2), 2, "●", 1);
+        }
+      });
+
+      const found = stages.filter((s, i) => done(i));
+      g.put(0, 5, "FINDINGS", 2);
+      found.slice(-4).forEach((s, k) => {
+        g.put(0, 6 + k, SEV[s.sev], SCOL[s.sev]);
+        g.put(2, 6 + k, s.note, s.sev <= 1 ? 0 : 2);
+      });
+
+      const report = c >= checkAt(3) + 1.4;
+      if (c < 2) g.put(0, 11, `› enumerating in-scope hosts ${spin}`, 2);
+      else if (!report) g.put(0, 11, `› ${stages[Math.max(0, cur)].box.replace(/[[\] ]/g, "")}: testing ${spin}`, 2);
+      else g.put(0, 11, "› report.pdf ✓ · findings rated · retest offered", 3);
+      g.put(0, 12, "scope: in-scope only · every step logged", 5);
+
+      const count = [0, 0, 0, 0];
+      found.forEach((s) => count[s.sev]++);
+      g.put(0, 13, `✕ ${count[0]}`, 1);
+      g.put(5, 13, `! ${count[1]}`, 1);
+      g.put(10, 13, `• ${count[2]}`, 3);
+      g.put(15, 13, `· ${count[3]}`, 2);
+      const cvss = found.length ? Math.max(...found.map((s) => SCORE[s.sev])) : 0;
+      g.put(24, 13, "cvss", 2);
+      g.bar(29, 13, 12, cvss / 10, 1, 2, "▓", "░");
+      g.put(42, 13, cvss ? cvss.toFixed(1) : " – ", cvss >= 7 ? 1 : 3);
+    },
+
     audit(g, t) {
       const c = t % 14;
       const SYM = ["✓", "!", "✕"];
@@ -920,6 +990,7 @@
     linux: 1,
     windows: 6,
     network: 2.2,
+    pentest: 13,
     audit: 11.5,
     servers: 7,
     cctv: 4.4,

@@ -25,6 +25,8 @@
   const ALIASES = {
     who: "guests",
     audit: "services/audit",
+    pentest: "services/pentest",
+    pentesting: "services/pentest",
     office: "services/cctv",
     cctv: "services/cctv",
     cameras: "services/cctv",
@@ -604,6 +606,7 @@
     if (service.feature === "voip" && window.VOIP) row.append(window.VOIP.create());
     if (service.feature === "secure" && window.SECURE) row.append(window.SECURE.create());
     if (service.feature === "audit" && window.AUDIT) row.append(window.AUDIT.create());
+    if (service.feature === "pentest" && window.PENTEST) row.append(window.PENTEST.create());
     return row;
   }
 
