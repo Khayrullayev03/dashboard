@@ -2577,6 +2577,90 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   animation: blink 1.6s steps(1) infinite;
 }
 
+/* network audit block: when to order, six animated checks, steps and result */
+.audit-label {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.audit-label::before {
+  content: "# ";
+  color: var(--accent);
+}
+
+.audit-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 22px;
+}
+
+.audit-steps,
+.audit-result {
+  display: flex;
+  flex-direction: column;
+}
+
+.audit-steps .secure-title,
+.audit-result .secure-title {
+  padding: 14px 18px 0;
+}
+
+.audit-step-list {
+  margin: 0;
+  padding: 6px 18px 14px;
+  list-style: none;
+  counter-reset: audit-step;
+}
+
+.audit-step-list li {
+  position: relative;
+  padding: 8px 0 8px 5.2ch;
+  border-bottom: 1px dashed var(--line);
+  font-size: 13px;
+  counter-increment: audit-step;
+}
+
+.audit-step-list li:last-child {
+  border-bottom: 0;
+}
+
+.audit-step-list li::before {
+  content: counter(audit-step, decimal-leading-zero) " ›";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.audit-result .points {
+  margin: 0;
+  padding: 6px 18px 4px;
+}
+
+.audit-result .points li {
+  padding: 6px 0 6px 2.2ch;
+  font-size: 13px;
+}
+
+.audit-note {
+  margin: 6px 18px 14px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--accent);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.audit-result .cta-btn {
+  align-self: flex-start;
+  margin: auto 18px 18px;
+}
+
 .viz {
   flex: 1;
   align-self: stretch;

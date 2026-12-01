@@ -731,6 +731,40 @@ window.PORTFOLIO = {
 
   services: [
     {
+      id: "audit",
+      scene: "audit",
+      feature: "audit",
+      title: { ru: "Аудит сети для бизнеса", uz: "Biznes uchun tarmoq auditi", en: "Network audit for business" },
+      desc: {
+        ru: "Проверю всю IT-сеть компании и покажу, где она тормозит, где может отказать и где открыта для взлома. На выходе — понятный отчёт: карта сети, найденные проблемы с оценкой риска и план исправлений по приоритетам.",
+        uz: "Kompaniyaning butun IT-tarmog‘ini tekshiraman va qayerda sekinlashayotgani, qayerda ishdan chiqishi mumkinligi va qayerda buzib kirishga ochiqligini ko‘rsataman. Natijada — tushunarli hisobot: tarmoq xaritasi, xavf darajasi baholangan muammolar va ustuvorlik bo‘yicha tuzatish rejasi.",
+        en: "I check the company's whole IT network and show where it is slow, where it may fail and where it is open to attack. You get a clear report: a network map, the problems found with their risk level, and a prioritised plan to fix them.",
+      },
+      points: {
+        ru: [
+          "Инвентаризация оборудования и карта сети",
+          "СКС, серверная и покрытие Wi-Fi",
+          "Скорость, нагрузка и узкие места",
+          "Безопасность: пароли, прошивки, порты, бэкапы",
+          "Отчёт с рисками и планом работ",
+        ],
+        uz: [
+          "Uskunalarni inventarizatsiya qilish va tarmoq xaritasi",
+          "SKT, server xonasi va Wi-Fi qamrovi",
+          "Tezlik, yuklama va tor joylar",
+          "Xavfsizlik: parollar, proshivkalar, portlar, zaxira nusxalar",
+          "Xavflar va ishlar rejasi bilan hisobot",
+        ],
+        en: [
+          "Equipment inventory and a network map",
+          "Cabling, server room and Wi-Fi coverage",
+          "Speed, load and bottlenecks",
+          "Security: passwords, firmware, ports, backups",
+          "A report with risks and a work plan",
+        ],
+      },
+    },
+    {
       id: "servers",
       scene: "servers",
       title: {

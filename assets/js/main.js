@@ -24,6 +24,7 @@
   const PAGES = ["home", "services", "about", "info", "guests", "contact"];
   const ALIASES = {
     who: "guests",
+    audit: "services/audit",
     office: "services/cctv",
     cctv: "services/cctv",
     cameras: "services/cctv",
@@ -587,7 +588,7 @@
     const row = el(
       "article",
       {
-        class: `service term${service.feature ? " service-feature" : ""}${i % 2 ? " is-flipped" : ""}`,
+        class: `service term${service.feature && !service.scene ? " service-feature" : ""}${i % 2 ? " is-flipped" : ""}`,
         "data-reveal": true,
         "data-service": service.id,
       },
@@ -602,6 +603,7 @@
     if (service.feature === "office" && officeBlock) row.append(officeBlock);
     if (service.feature === "voip" && window.VOIP) row.append(window.VOIP.create());
     if (service.feature === "secure" && window.SECURE) row.append(window.SECURE.create());
+    if (service.feature === "audit" && window.AUDIT) row.append(window.AUDIT.create());
     return row;
   }
 

@@ -524,6 +524,80 @@
       }
     },
 
+    // Network audit: find the devices, check them one by one (✓ ok · ! warning · ✕ critical), add up a health score
+    audit(g, t) {
+      const c = t % 14;
+      const SYM = ["✓", "!", "✕"];
+      const COL = [2, 3, 1];
+      const COST = [0, 10, 18];
+      const nodes = [
+        { label: "( internet )", x: 16, y: 1, tag: [29, 1], v: 0, note: "isp link 100M · stable" },
+        { label: "[ firewall ]", x: 16, y: 3, tag: [29, 3], v: 2, note: "winbox 8291 open to WAN" },
+        { label: "[ core-sw ]", x: 17, y: 5, tag: [29, 5], v: 0, note: "core: stp on · uplink 1G" },
+        { label: "[ sw-01 ]", x: 0, y: 7, tag: [8, 8], sub: "pc ×12", v: 1, note: "sw-01: firmware from 2019" },
+        { label: "[ sw-02 ]", x: 18, y: 7, tag: [26, 8], sub: "cam ×8", v: 0, note: "sw-02: cameras in own vlan" },
+        { label: "[ ap-wifi ]", x: 35, y: 7, tag: [42, 8], sub: "ap ×4", v: 2, note: "guest wi-fi sees office lan" },
+      ];
+      const seen = (i) => c >= 0.6 + i * 0.45;
+      const checkAt = (i) => 3.6 + i;
+      const done = (i) => c >= checkAt(i) + 0.8;
+      const spin = "|/-\\"[Math.floor(t * 10) % 4];
+      const busy = c >= 0.6 && c < checkAt(5) + 0.8;
+
+      const cmd = "$ netaudit office.lan";
+      g.put(0, 0, cmd.slice(0, Math.ceil(clamp(c / 0.6) * cmd.length)), 0);
+      g.put(0, 0, "$", 1);
+      const prog = clamp((c - 0.6) / 9);
+      g.put(30, 0, "[", 2);
+      g.bar(31, 0, 10, prog, 1, 2, "▓", "░");
+      g.put(41, 0, "]", 2);
+      g.put(42, 0, `${Math.round(prog * 100)}%`.padStart(4), prog >= 1 ? 3 : 2);
+
+      g.put(2, 5, "[ audit ]", 1);
+      g.put(11, 5, "──────", 2);
+      if (busy) g.put(11 + (Math.floor(t * 12) % 6), 5, "•", 1);
+      if (seen(1)) g.put(22, 2, "│", 2);
+      if (seen(2)) g.put(22, 4, "│", 2);
+      if (seen(3)) g.put(4, 6, "┌" + "─".repeat(17) + "┼" + "─".repeat(17) + "┐", 2);
+
+      const found = [];
+      let current = -1;
+      nodes.forEach((n, i) => {
+        if (c >= checkAt(i)) current = i;
+        if (!seen(i)) return;
+        const checking = c >= checkAt(i) && !done(i);
+        g.put(n.x, n.y, n.label, checking ? 1 : done(i) ? 0 : 2);
+        if (n.sub) g.put(n.x + 1, 8, n.sub, 2);
+        const [tx, ty] = n.tag;
+        if (checking) g.put(tx, ty, spin, 1);
+        else if (done(i)) {
+          g.put(tx, ty, SYM[n.v], COL[n.v]);
+          found.push(n);
+        }
+      });
+
+      const report = c >= checkAt(5) + 1;
+      if (c < 3.3) g.put(0, 9, `› discovering 10.0.0.0/24 ${spin}`, 2);
+      else if (!report) {
+        const name = nodes[Math.max(0, current)].label.replace(/[[\]()]/g, "").trim();
+        g.put(0, 9, `› checking ${name} ${spin}`, 2);
+      } else g.put(0, 9, "› report.pdf ✓ ready · plan inside", 3);
+
+      const log = report ? found.filter((n) => n.v).sort((a, b) => b.v - a.v) : found;
+      log.slice(-3).forEach((n, k) => g.put(0, 10 + k, `${SYM[n.v]} ${n.note}`, COL[n.v]));
+
+      const count = [0, 0, 0];
+      found.forEach((n) => count[n.v]++);
+      g.put(0, 13, `✓ ${count[0]}`, 2);
+      g.put(5, 13, `! ${count[1]}`, 3);
+      g.put(10, 13, `✕ ${count[2]}`, 1);
+      const score = 100 - found.reduce((s, n) => s + COST[n.v], 0);
+      const tone = score >= 80 ? 3 : score >= 60 ? 0 : 1;
+      g.put(22, 13, "health", 2);
+      g.bar(29, 13, 12, score / 100, tone, 2, "▓", "░");
+      g.put(42, 13, String(score).padStart(3), tone);
+    },
+
     servers(g, t) {
       g.box(0, 0, 19, H, 2, "rack-01", 3);
       const fans = "|/-\\";
@@ -846,6 +920,7 @@
     linux: 1,
     windows: 6,
     network: 2.2,
+    audit: 11.5,
     servers: 7,
     cctv: 4.4,
     scs: 8.8,
