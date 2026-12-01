@@ -20,8 +20,13 @@
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   var nav = navigator;
   var saved = null;
+  var auto = null;
   try {
-    saved = localStorage.getItem("perf");
+    // "perfMode" is a choice made with the button; "perfAuto" is the site's own switch after slow frames and
+    // lasts only for this tab. The old "perf" key kept automatic switches forever, so it is dropped.
+    saved = localStorage.getItem("perfMode");
+    auto = sessionStorage.getItem("perfAuto");
+    localStorage.removeItem("perf");
   } catch (e) {}
   var weak =
     (nav.deviceMemory && nav.deviceMemory <= 4) ||
@@ -43,7 +48,7 @@
     }
   }
   if (!weak && saved !== "lite" && saved !== "full") weak = noGpu();
-  root.dataset.perf = saved === "lite" || saved === "full" ? saved : weak ? "lite" : "full";
+  root.dataset.perf = saved === "lite" || saved === "full" ? saved : weak || auto === "lite" ? "lite" : "full";
   if (saved) root.dataset.perfLocked = "1";
 
   // Copy protection for ordinary visitors. The text is still in the page source,

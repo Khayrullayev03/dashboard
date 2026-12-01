@@ -128,10 +128,16 @@
     ),
     tooShort: C("Напишите никнейм и комментарий", "Taxallus va izoh yozing", "Write a nickname and a comment"),
     wait: C(
-      "Подождите минуту перед следующим комментарием",
-      "Keyingi izohdan oldin bir daqiqa kuting",
-      "Please wait a minute before the next comment"
+      "Подождите {s} сек. перед следующим комментарием",
+      "Keyingi izohdan oldin {s} soniya kuting",
+      "Please wait {s} s before the next comment"
     ),
+    dayLimit: C(
+      "На сегодня лимит комментариев с вашей сети исчерпан — попробуйте завтра",
+      "Bugun tarmog‘ingizdan izohlar chegarasi tugadi — ertaga urinib ko‘ring",
+      "Today's comment limit for your network is reached — please try tomorrow"
+    ),
+    emoji: C("Эмодзи", "Emoji", "Emoji"),
     fail: C(
       "Не получилось отправить, попробуйте позже",
       "Yuborib bo‘lmadi, keyinroq urinib ko‘ring",
@@ -431,7 +437,7 @@
 
   const LINK =
     /(https?:\/\/|www\.|t\.me\/|\b[\w-]+\.(?:com|net|org|ru|uz|io|me|xyz|top|info|site|online|shop|click|link|biz|club|pro)\b)/i;
-  const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g;
+  const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
   const cleanNick = (s) =>
     String(s || "")
       .replace(CONTROL, "")
@@ -444,6 +450,56 @@
       .replace(/\n{3,}/g, "\n\n")
       .trim();
   const hasLink = (s) => LINK.test(s);
+  // lengths in characters, not UTF-16 units: an emoji is one character, and a cut never splits one in half
+  const upTo = (s, n) => Array.from(s).slice(0, n).join("");
+  // the database allows one comment per visitor address every 20 seconds
+  const COOLDOWN = 20000;
+  const EMOJI = [
+    "😀",
+    "😂",
+    "🤣",
+    "😊",
+    "😍",
+    "🥰",
+    "😘",
+    "😎",
+    "🤩",
+    "🥳",
+    "😇",
+    "🤗",
+    "🤔",
+    "😏",
+    "😅",
+    "😢",
+    "😭",
+    "😡",
+    "🤯",
+    "😱",
+    "🥺",
+    "🙏",
+    "👍",
+    "👏",
+    "🙌",
+    "💪",
+    "🤝",
+    "✌️",
+    "👋",
+    "🔥",
+    "❤️",
+    "💯",
+    "✨",
+    "⭐",
+    "🎉",
+    "🎁",
+    "🌹",
+    "☕",
+    "💻",
+    "🚀",
+    "⚡",
+    "😺",
+    "🐱",
+    "🇺🇿",
+  ];
 
   function rpc(name, body) {
     const headers = { apikey: apiKey, "Content-Type": "application/json" };
@@ -595,9 +651,22 @@
     return [garden, roseBranch("left"), roseBranch("right"), roseTop()];
   }
 
-  // Everyone else gets one of four "cool" frames. The choice comes from the comment id, so it never changes on
-  // reload, and consecutive ids cycle through all four, so neighbours always differ.
-  const THEMES = ["matrix", "fire", "storm", "circuit"];
+  // Everyone else gets one of twelve "cool" frames. The choice comes from the comment id, so it never changes on
+  // reload; consecutive ids walk this list in order, and it is ordered so that neighbours never share a colour.
+  const THEMES = [
+    "matrix",
+    "fire",
+    "ocean",
+    "neon",
+    "forest",
+    "circuit",
+    "ice",
+    "glitch",
+    "aurora",
+    "storm",
+    "radar",
+    "galaxy",
+  ];
   const NICK = {
     angel: "#9fe3ff",
     rose: "#ffc2d1",
@@ -606,8 +675,16 @@
     fire: "#ffb86b",
     storm: "#c9a7ff",
     circuit: "#ffd166",
+    neon: "#ff7ae6",
+    ocean: "#7fdcff",
+    galaxy: "#d0a8ff",
+    aurora: "#7dffd0",
+    ice: "#bdefff",
+    radar: "#6effe1",
+    glitch: "#ff6bd9",
+    forest: "#c6f68d",
   };
-  const themeFor = (e) => e.frame || THEMES[((Number(e.id) || 0) * 7 + 3) % THEMES.length];
+  const themeFor = (e) => e.frame || THEMES[(Number(e.id) || 0) % THEMES.length];
   const rng = (seed) => {
     let h = 0;
     for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
@@ -723,6 +800,164 @@
     return [bg, chip];
   }
 
+  // a dot placed at a random spot of the card that runs one looping animation (stars, blips, fireflies)
+  const spot = (bg, cls, r, dur) => {
+    const n = el("span", cls);
+    n.style.left = `${3 + r() * 94}%`;
+    n.style.top = `${6 + r() * 86}%`;
+    n.style.animationDuration = `${dur * (0.7 + r() * 0.6)}s`;
+    n.style.animationDelay = `-${r() * dur}s`;
+    bg.append(n);
+    return n;
+  };
+
+  // neon: a striped synthwave sun over a grid that rolls towards you
+  function neonDecor() {
+    const bg = backdrop();
+    const grid = el("span", "neon-grid");
+    grid.append(el("span", "neon-lines"));
+    bg.append(el("span", "neon-sun"), grid);
+    const svg = emblem();
+    const g = svgEl(svg, "g", { class: "neon-pulse" });
+    svgEl(g, "path", { d: "M0 -22L20 13L-20 13Z", class: "neon-tri" });
+    svgEl(g, "path", { d: "M0 -11L11 8L-11 8Z", class: "neon-tri2" });
+    return [bg, svg];
+  }
+
+  // ocean: two rolling waves, bubbles rising, a swaying anchor
+  const WAVE = "M0 10Q12.5 3 25 10T50 10T75 10T100 10T125 10T150 10T175 10T200 10V20H0Z";
+  function oceanDecor(r) {
+    const bg = backdrop();
+    for (let k = 0; k < 9; k++) {
+      const l = lane("fire-lane", 3 + r() * 92, 4 + r() * 4, r() * 8);
+      l.append(el("span", "oc-bubble"));
+      bg.append(l);
+    }
+    ["oc-wave", "oc-wave is-back"].forEach((cls) => {
+      const w = svgEl(bg, "svg", { viewBox: "0 0 200 20", preserveAspectRatio: "none", class: cls });
+      svgEl(w, "path", { d: WAVE });
+    });
+    const svg = emblem();
+    const g = svgEl(svg, "g", { class: "oc-sway" });
+    svgEl(g, "circle", { cx: 0, cy: -18, r: 4.5, class: "oc-anchor" });
+    svgEl(g, "path", {
+      d: "M0 -13.5V20M-9 -6H9M-17 6C-15 17 -7 21 0 21C7 21 15 17 17 6M-17 6L-20.5 10M-17 6L-13 8.5M17 6L20.5 10M17 6L13 8.5",
+      class: "oc-anchor",
+    });
+    return [bg, svg];
+  }
+
+  // galaxy: a slowly turning nebula, twinkling stars, a shooting star and a ringed planet
+  function galaxyDecor(r) {
+    const bg = backdrop();
+    bg.append(el("span", "gx-nebula"));
+    for (let k = 0; k < 16; k++) spot(bg, "gx-star", r, 3);
+    const shoot = el("span", "gx-shoot");
+    shoot.style.top = `${10 + r() * 40}%`;
+    shoot.style.animationDelay = `-${r() * 7}s`;
+    bg.append(shoot);
+    const svg = emblem();
+    const g = svgEl(svg, "g", { class: "gx-wobble" });
+    svgEl(g, "ellipse", { rx: 27, ry: 7, transform: "rotate(-16)", class: "gx-ring" });
+    svgEl(g, "circle", { r: 14, class: "gx-planet" });
+    svgEl(g, "path", { d: "M-14 -2C-8 -6 6 -7 14 -4", class: "gx-band" });
+    svgEl(g, "path", { d: "M-25.95 7.44A27 7 -16 0 0 25.95 -7.44", class: "gx-ring" });
+    return [bg, svg];
+  }
+
+  // aurora: soft glowing ribbons drifting over the night, mountains under a moon
+  function auroraDecor(r) {
+    const bg = backdrop();
+    for (let k = 0; k < 8; k++) spot(bg, "gx-star", r, 4);
+    ["au-band is-a", "au-band is-b", "au-band is-c"].forEach((cls) => bg.append(el("span", cls)));
+    const svg = emblem();
+    svgEl(svg, "circle", { cx: 11, cy: -13, r: 6, class: "au-moon" });
+    svgEl(svg, "path", { d: "M-25 16L-11 -4L-4 5L5 -10L25 16Z", class: "au-peak" });
+    svgEl(svg, "path", { d: "M5 -10L1 -3L5 -5L8 -2Z M-11 -4L-14 1L-11 0L-9 2Z", class: "au-snow" });
+    return [bg, svg];
+  }
+
+  // ice: falling snow, frost in the corners and a turning snowflake
+  function iceDecor(r) {
+    const bg = backdrop();
+    bg.append(el("span", "ice-frost"));
+    for (let k = 0; k < 14; k++) {
+      const l = lane("mx-lane", 2 + r() * 95, 5 + r() * 6, r() * 11);
+      const flake = el("span", "ice-flake");
+      const size = 2 + r() * 3.5;
+      flake.style.width = flake.style.height = `${size.toFixed(1)}px`;
+      flake.style.animationDuration = `${1.6 + r() * 2}s`;
+      l.append(flake);
+      bg.append(l);
+    }
+    const svg = emblem();
+    const g = svgEl(svg, "g", { class: "ice-spin" });
+    for (let k = 0; k < 6; k++) {
+      svgEl(g, "path", {
+        d: "M0 0V-21M0 -13L-5 -18M0 -13L5 -18M0 -7L-3.5 -10.5M0 -7L3.5 -10.5",
+        transform: `rotate(${k * 60})`,
+        class: "ice-arm",
+      });
+    }
+    svgEl(g, "circle", { r: 3, class: "ice-core" });
+    return [bg, svg];
+  }
+
+  // radar: a sweeping beam over range rings, contacts lighting up, a scope with a turning arm
+  function radarDecor(r) {
+    const bg = backdrop();
+    const scope = el("span", "rd-scope");
+    scope.append(el("span", "rd-sweep"));
+    bg.append(el("span", "rd-cross"), scope);
+    for (let k = 0; k < 6; k++) spot(bg, "rd-blip", r, 4);
+    const svg = emblem();
+    svgEl(svg, "circle", { r: 19, class: "rd-ring" });
+    svgEl(svg, "circle", { r: 11, class: "rd-ring is-inner" });
+    const arm = svgEl(svg, "g", { class: "rd-arm" });
+    svgEl(arm, "path", { d: "M0 0L0 -19A19 19 0 0 1 13.4 -13.4Z", class: "rd-wedge" });
+    svgEl(arm, "path", { d: "M0 0V-19", class: "rd-line" });
+    svgEl(svg, "circle", { r: 2.4, class: "rd-dot" });
+    return [bg, svg];
+  }
+
+  // glitch: scanlines, torn colour bars and </> with a split red/blue shadow
+  const CODE = "M-7 -10L-17 0L-7 10M4 -14L-4 14M7 -10L17 0L7 10";
+  function glitchDecor(r) {
+    const bg = backdrop();
+    bg.append(el("span", "gl-scan"));
+    for (let k = 0; k < 5; k++) {
+      const bar = el("span", `gl-bar${k % 2 ? " is-cyan" : ""}`);
+      bar.style.top = `${5 + r() * 85}%`;
+      bar.style.height = `${2 + Math.round(r() * 6)}px`;
+      bar.style.animationDuration = `${2.5 + r() * 3}s`;
+      bar.style.animationDelay = `-${r() * 5}s`;
+      bg.append(bar);
+    }
+    const svg = emblem();
+    svgEl(svg, "path", { d: CODE, class: "gl-code is-m" });
+    svgEl(svg, "path", { d: CODE, class: "gl-code is-c" });
+    svgEl(svg, "path", { d: CODE, class: "gl-code" });
+    return [bg, svg];
+  }
+
+  // forest: fireflies drifting between pines, a pine on top with a firefly circling it
+  const PINES = "M0 40L6 22L4 22L9 10L7 10L12 0L17 10L15 10L20 22L18 22L24 40Z";
+  function forestDecor(r) {
+    const bg = backdrop();
+    const woods = svgEl(bg, "svg", { viewBox: "0 0 240 40", preserveAspectRatio: "none", class: "ff-woods" });
+    for (let k = 0; k < 10; k++) {
+      const h = 0.6 + r() * 0.4;
+      svgEl(woods, "path", { d: PINES, transform: `translate(${k * 24 + r() * 6} ${40 * (1 - h)}) scale(1 ${h})` });
+    }
+    for (let k = 0; k < 10; k++) spot(bg, "ff-fly", r, 6);
+    const svg = emblem();
+    svgEl(svg, "path", { d: "M0 -22L9 -7H5L13 6H7L15 17H-15L-7 6H-13L-5 -7H-9Z", class: "ff-tree" });
+    svgEl(svg, "path", { d: "M-2 17H2V23H-2Z", class: "ff-trunk" });
+    const orbit = svgEl(svg, "g", { class: "ff-orbit" });
+    svgEl(orbit, "circle", { cx: 21, cy: 0, r: 2.2, class: "ff-glow" });
+    return [bg, svg];
+  }
+
   // "cat" frame: cat ears on the card, an ASCII kitten running along the top edge, paw prints, a swishing tail
   function catEar(side) {
     const svg = svgEl(null, "svg", { viewBox: "0 0 40 30", class: `cat-ear is-${side}`, "aria-hidden": "true" });
@@ -779,6 +1014,17 @@
     cats.forEach((cat) => cat.stop());
     cats.clear();
   }
+
+  // Cards off screen pause their animations (CSS .is-idle), so only the few comments in view cost anything
+  const frameSeen =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (list) => list.forEach((en) => en.target.classList.toggle("is-idle", !en.isIntersecting)),
+          {
+            rootMargin: "120px 0px",
+          }
+        )
+      : null;
 
   // Runs while the card is on screen: jumps over the ears, sits at the corners and turns, now and then sits for a "meow"
   function runCat(li) {
@@ -898,7 +1144,21 @@
     else cat.show(true);
   }
 
-  const DECOR = { matrix: matrixDecor, fire: fireDecor, storm: stormDecor, circuit: circuitDecor, cat: catDecor };
+  const DECOR = {
+    matrix: matrixDecor,
+    fire: fireDecor,
+    storm: stormDecor,
+    circuit: circuitDecor,
+    neon: neonDecor,
+    ocean: oceanDecor,
+    galaxy: galaxyDecor,
+    aurora: auroraDecor,
+    ice: iceDecor,
+    radar: radarDecor,
+    glitch: glitchDecor,
+    forest: forestDecor,
+    cat: catDecor,
+  };
 
   const nickColor = (nick) => {
     const palette = ["#f2334a", "#ff8c9a", "#ffd23f", "#45d483", "#6ed2ff", "#cfd1d7"];
@@ -934,10 +1194,49 @@
     const counter = el("span", "guest-counter", "0/500");
     const send = el("button", "cta-btn is-primary");
     send.type = "submit";
+    const opened = () => (book.opened = book.opened || Date.now());
+    const emojiBtn = button("guest-emoji-btn", "😊");
+    emojiBtn.setAttribute("aria-expanded", "false");
+    emojiBtn.setAttribute("aria-controls", "guest-emoji-panel");
+    const emojiPanel = el("div", "guest-emoji-panel");
+    emojiPanel.id = "guest-emoji-panel";
+    emojiPanel.setAttribute("role", "group");
+    emojiPanel.hidden = true;
+    EMOJI.forEach((ch) => {
+      const b = button("guest-emoji", ch);
+      b.addEventListener("click", () => {
+        const start = text.selectionStart ?? text.value.length;
+        const end = text.selectionEnd ?? start;
+        if (text.value.length - (end - start) + ch.length > text.maxLength) return;
+        text.setRangeText(ch, start, end, "end");
+        text.dispatchEvent(new Event("input"));
+        opened();
+      });
+      emojiPanel.append(b);
+    });
+    const togglePanel = (open) => {
+      emojiPanel.hidden = !open;
+      emojiBtn.setAttribute("aria-expanded", String(open));
+    };
+    emojiBtn.addEventListener("click", () => {
+      opened();
+      togglePanel(emojiPanel.hidden);
+    });
+    form.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !emojiPanel.hidden) {
+        togglePanel(false);
+        emojiBtn.focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!emojiPanel.hidden && !emojiPanel.contains(event.target) && event.target !== emojiBtn) togglePanel(false);
+    });
+    const tools = el("div", "guest-form-tools");
+    tools.append(emojiBtn, counter);
     const row = el("div", "guest-form-row");
-    row.append(counter, send);
+    row.append(tools, send);
     const rules = el("p", "net-note guest-rules");
-    form.append(nick, text, trap, row, rules);
+    form.append(nick, text, emojiPanel, trap, row, rules);
     const status = el("p", "net-note guest-status");
     status.setAttribute("role", "status");
     const list = el("ol", "guest-list");
@@ -950,17 +1249,16 @@
     const aurora = el("div", "guest-aurora");
     aurora.setAttribute("aria-hidden", "true");
     bookBox.replaceChildren(aurora, bar("~/guests/guestbook.log", countEl), form, status, list, more);
-    bookUI = { form, nick, text, trap, counter, send, rules, status, list, more, countEl };
+    bookUI = { form, nick, text, trap, counter, send, rules, status, list, more, countEl, emojiBtn, emojiPanel };
     text.addEventListener("input", () => {
       counter.textContent = `${text.value.length}/500`;
       counter.classList.toggle("is-legend", text.value.trim().length >= LEGEND);
     });
-    const opened = () => (book.opened = book.opened || Date.now());
     nick.addEventListener("focus", opened);
     text.addEventListener("focus", opened);
     form.addEventListener("submit", submit);
     labelBook();
-    if (!ready) [nick, text, send].forEach((n) => (n.disabled = true));
+    if (!ready) [nick, text, send, emojiBtn].forEach((n) => (n.disabled = true));
     renderBook();
   }
 
@@ -969,6 +1267,9 @@
     bookUI.nick.placeholder = T("nick");
     bookUI.text.placeholder = T("text");
     bookUI.send.textContent = T("send");
+    bookUI.emojiBtn.setAttribute("aria-label", T("emoji"));
+    bookUI.emojiBtn.title = T("emoji");
+    bookUI.emojiPanel.setAttribute("aria-label", T("emoji"));
     bookUI.more.textContent = T("more");
     bookUI.rules.textContent = T(ready ? "rules" : "soon");
     bookUI.status.textContent = "";
@@ -995,6 +1296,7 @@
     if (!bookUI) return;
     const all = entries();
     stopCats();
+    if (frameSeen) frameSeen.disconnect();
     bookUI.list.textContent = "";
     bookUI.countEl.textContent = all.length ? countLabel(all.length) : "";
     if (!all.length) {
@@ -1020,6 +1322,7 @@
       if (legend) meta.append(el("span", "guest-badge", T("legend")));
       li.append(meta, el("p", "guest-msg", e.text));
       bookUI.list.append(li);
+      if (frameSeen) frameSeen.observe(li);
       if (theme === "cat") runCat(li);
     });
     bookUI.more.hidden = all.length <= book.shown;
@@ -1042,10 +1345,10 @@
   async function submit(event) {
     event.preventDefault();
     if (!ready || !bookUI || bookUI.send.disabled) return;
-    const nick = cleanNick(bookUI.nick.value).slice(0, 32);
-    const text = cleanText(bookUI.text.value).slice(0, 500);
+    const nick = upTo(cleanNick(bookUI.nick.value), 32);
+    const text = upTo(cleanText(bookUI.text.value), 500);
     if (bookUI.trap.value) return;
-    if (nick.length < 2 || text.length < 2) {
+    if (!nick || !text) {
       bookUI.status.textContent = T("tooShort");
       return;
     }
@@ -1053,9 +1356,9 @@
       bookUI.status.textContent = T("noLinks");
       return;
     }
-    const last = Number(store.get("gbLast") || 0);
-    if (Date.now() - last < 60000 || !book.opened || Date.now() - book.opened < 2500) {
-      bookUI.status.textContent = T("wait");
+    const left = COOLDOWN - (Date.now() - Number(store.get("gbLast") || 0));
+    if (left > 0 || !book.opened || Date.now() - book.opened < 2500) {
+      bookUI.status.textContent = T("wait", { s: Math.max(1, Math.ceil(left / 1000)) });
       return;
     }
     bookUI.send.disabled = true;
@@ -1064,9 +1367,17 @@
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         const code = data && data.message;
-        bookUI.status.textContent = T(
-          code === "links" ? "noLinks" : code === "slow_down" ? "wait" : code === "bad_length" ? "tooShort" : "fail"
-        );
+        const key =
+          code === "links"
+            ? "noLinks"
+            : code === "slow_down"
+              ? "wait"
+              : code === "day_limit"
+                ? "dayLimit"
+                : code === "bad_length"
+                  ? "tooShort"
+                  : "fail";
+        bookUI.status.textContent = T(key, { s: COOLDOWN / 1000 });
         bookUI.send.disabled = false;
         return;
       }

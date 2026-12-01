@@ -4363,6 +4363,12 @@ html.intro-lock body {
   color: #ffcf6b;
 }
 
+/* comment cards scrolled off screen (or on a hidden page) pause every animation inside them */
+.guest-entry.is-idle,
+.guest-entry.is-idle * {
+  animation-play-state: paused !important;
+}
+
 [data-perf="lite"] .guest-aurora,
 [data-perf="lite"] .guest-entry.is-legend {
   animation: none;
@@ -4407,6 +4413,70 @@ html.intro-lock body {
 .guest-counter {
   color: var(--muted);
   font-size: 12px;
+}
+
+.guest-form-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.guest-emoji-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--code-bg);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    transform 0.15s;
+}
+
+.guest-emoji-btn:hover,
+.guest-emoji-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+.guest-emoji-btn:active {
+  transform: scale(0.94);
+}
+
+.guest-emoji-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 4px;
+  max-width: 520px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--code-bg);
+  animation: chip-in 0.2s var(--ease-out) both;
+}
+
+.guest-emoji-panel[hidden] {
+  display: none;
+}
+
+.guest-emoji {
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 21px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.guest-emoji:hover,
+.guest-emoji:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .guest-form .cta-btn:disabled,
@@ -6722,12 +6792,658 @@ a.svc-name:hover {
   animation: angel-pulse 1.8s ease-in-out infinite;
 }
 
-/* weak devices and reduced motion: frames stay, the backgrounds stand still */
-[data-perf="lite"] .fx-bg *,
-[data-perf="lite"] .fx-emblem * {
-  animation: none;
+/* eight more random frames. Everything moves with transform or opacity only, so it stays cheap */
+.guest-entry.is-neon {
+  --t-bg1: #1c0333;
+  --t-bg2: #07010f;
+  --t-c1: #ff2bd6;
+  --t-c2: #ffd319;
+  --t-c3: #00f0ff;
+  --t-c4: #8c1eff;
+  --t-glow: rgba(255, 43, 214, 0.5);
+  --t-text: #fff0fd;
 }
 
+.guest-entry.is-ocean {
+  --t-bg1: #032b45;
+  --t-bg2: #010d18;
+  --t-c1: #00b4d8;
+  --t-c2: #caf0f8;
+  --t-c3: #0077b6;
+  --t-c4: #48cae4;
+  --t-glow: rgba(0, 180, 216, 0.45);
+  --t-text: #eafaff;
+}
+
+.guest-entry.is-galaxy {
+  --t-bg1: #1a0538;
+  --t-bg2: #05010d;
+  --t-c1: #9d4edd;
+  --t-c2: #f72585;
+  --t-c3: #4361ee;
+  --t-c4: #c77dff;
+  --t-glow: rgba(157, 78, 221, 0.5);
+  --t-text: #f6eeff;
+}
+
+.guest-entry.is-aurora {
+  --t-bg1: #04241f;
+  --t-bg2: #010a0b;
+  --t-c1: #2ef2a0;
+  --t-c2: #b6fff0;
+  --t-c3: #00b3ff;
+  --t-c4: #a66cff;
+  --t-glow: rgba(46, 242, 160, 0.42);
+  --t-text: #ecfffa;
+}
+
+.guest-entry.is-ice {
+  --t-bg1: #0b2742;
+  --t-bg2: #030c17;
+  --t-c1: #a8e6ff;
+  --t-c2: #ffffff;
+  --t-c3: #5bc0eb;
+  --t-c4: #d6f3ff;
+  --t-glow: rgba(168, 230, 255, 0.45);
+  --t-text: #f2fbff;
+}
+
+.guest-entry.is-radar {
+  --t-bg1: #00241f;
+  --t-bg2: #000b0a;
+  --t-c1: #00ffd5;
+  --t-c2: #b3fff2;
+  --t-c3: #00a88f;
+  --t-c4: #5effe7;
+  --t-glow: rgba(0, 255, 213, 0.4);
+  --t-text: #e6fffb;
+}
+
+.guest-entry.is-glitch {
+  --t-bg1: #1d0221;
+  --t-bg2: #070008;
+  --t-c1: #ff00c8;
+  --t-c2: #fcee0a;
+  --t-c3: #00fff0;
+  --t-c4: #ff2a6d;
+  --t-glow: rgba(255, 0, 200, 0.45);
+  --t-text: #fff2fd;
+}
+
+.guest-entry.is-glitch .guest-who {
+  text-shadow:
+    1px 0 #00fff0,
+    -1px 0 #ff00c8;
+}
+
+.guest-entry.is-forest {
+  --t-bg1: #0c2a14;
+  --t-bg2: #020b05;
+  --t-c1: #8fd14f;
+  --t-c2: #e9ff70;
+  --t-c3: #2d6a4f;
+  --t-c4: #b7e4c7;
+  --t-glow: rgba(143, 209, 79, 0.4);
+  --t-text: #f1ffe9;
+}
+
+/* neon: striped sun on the horizon, a grid rolling towards you */
+.neon-sun {
+  position: absolute;
+  left: 50%;
+  bottom: 34%;
+  width: 130px;
+  height: 65px;
+  translate: -50% 0;
+  border-radius: 130px 130px 0 0;
+  background: linear-gradient(180deg, #ffd319, #ff2975 55%, #8c1eff);
+  opacity: 0.5;
+  mask-image: linear-gradient(
+    180deg,
+    #000 46%,
+    transparent 46% 52%,
+    #000 52% 63%,
+    transparent 63% 69%,
+    #000 69% 78%,
+    transparent 78% 84%,
+    #000 84%
+  );
+  animation: neon-bob 4s ease-in-out infinite alternate;
+}
+
+@keyframes neon-bob {
+  to {
+    transform: translateY(4px);
+  }
+}
+
+.neon-grid {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: 0;
+  height: 36%;
+  overflow: hidden;
+  perspective: 90px;
+}
+
+.neon-lines {
+  position: absolute;
+  inset: -100% 0 0;
+  background: repeating-linear-gradient(180deg, rgba(255, 43, 214, 0.55) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(90deg, rgba(0, 240, 255, 0.4) 0 1px, transparent 1px 26px);
+  transform-origin: 50% 100%;
+  animation: neon-run 0.9s linear infinite;
+}
+
+@keyframes neon-run {
+  from {
+    transform: rotateX(62deg) translateY(0);
+  }
+  to {
+    transform: rotateX(62deg) translateY(14px);
+  }
+}
+
+.neon-tri,
+.neon-tri2 {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+
+.neon-tri {
+  stroke: #ff2bd6;
+}
+
+.neon-tri2 {
+  stroke: #00f0ff;
+}
+
+.neon-pulse {
+  animation: neon-pulse 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes neon-pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* ocean: bubbles rising, two waves rolling along the bottom, a swaying anchor */
+.oc-bubble {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border: 1px solid rgba(202, 240, 248, 0.6);
+  border-radius: 50%;
+  animation: fire-sway 1.6s ease-in-out infinite alternate;
+}
+
+.oc-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 26px;
+  fill: rgba(0, 180, 216, 0.28);
+  animation: oc-roll 7s linear infinite;
+}
+
+.oc-wave.is-back {
+  bottom: 8px;
+  fill: rgba(72, 202, 228, 0.16);
+  animation-duration: 11s;
+  animation-direction: reverse;
+}
+
+@keyframes oc-roll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.oc-anchor {
+  fill: none;
+  stroke: #caf0f8;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.oc-sway {
+  transform-origin: 0 -22px;
+  animation: oc-sway 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes oc-sway {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+/* galaxy: nebula, stars, a shooting star and a ringed planet */
+.gx-nebula {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  background: radial-gradient(closest-side at 35% 45%, rgba(247, 37, 133, 0.28), transparent),
+    radial-gradient(closest-side at 65% 55%, rgba(67, 97, 238, 0.3), transparent),
+    radial-gradient(closest-side at 50% 50%, rgba(157, 78, 221, 0.22), transparent);
+  animation: gx-turn 40s linear infinite;
+}
+
+@keyframes gx-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gx-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.6);
+  animation: gx-twinkle 3s ease-in-out infinite;
+}
+
+@keyframes gx-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.5);
+  }
+}
+
+.gx-shoot {
+  position: absolute;
+  left: 0;
+  width: 70px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  opacity: 0;
+  animation: gx-shoot 7s linear infinite;
+}
+
+@keyframes gx-shoot {
+  0%,
+  80% {
+    opacity: 0;
+    transform: translate(-80px, 0) rotate(14deg);
+  }
+  82% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(min(900px, 90vw), 220px) rotate(14deg);
+  }
+}
+
+.gx-wobble {
+  animation: gx-wobble 6s ease-in-out infinite alternate;
+}
+
+@keyframes gx-wobble {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+.gx-planet {
+  fill: #7b2cbf;
+  stroke: #c77dff;
+  stroke-width: 1.4;
+}
+
+.gx-band {
+  fill: none;
+  stroke: rgba(247, 37, 133, 0.7);
+  stroke-width: 2;
+}
+
+.gx-ring {
+  fill: none;
+  stroke: #f72585;
+  stroke-width: 2.2;
+}
+
+/* aurora: drifting ribbons of light over mountains and a moon */
+.au-band {
+  position: absolute;
+  left: -30%;
+  width: 160%;
+  height: 46%;
+  border-radius: 50%;
+  filter: blur(14px);
+  opacity: 0.5;
+  animation: au-drift 9s ease-in-out infinite alternate;
+}
+
+.au-band.is-a {
+  top: -4%;
+  background: linear-gradient(90deg, transparent, #2ef2a0 30%, #00b3ff 60%, transparent);
+}
+
+.au-band.is-b {
+  top: 22%;
+  background: linear-gradient(90deg, transparent, #a66cff 25%, #2ef2a0 65%, transparent);
+  opacity: 0.35;
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+}
+
+.au-band.is-c {
+  top: 46%;
+  background: linear-gradient(90deg, transparent 10%, #00b3ff 45%, transparent 85%);
+  opacity: 0.22;
+  animation-duration: 15s;
+}
+
+@keyframes au-drift {
+  from {
+    transform: translateX(-10%) skewY(-3deg);
+  }
+  to {
+    transform: translateX(10%) skewY(3deg);
+  }
+}
+
+.au-moon {
+  fill: #e9fff7;
+  animation: neon-pulse 2.4s ease-in-out infinite alternate;
+}
+
+.au-peak {
+  fill: #062a24;
+  stroke: #2ef2a0;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.au-snow {
+  fill: #e9fff7;
+}
+
+/* ice: frost in the corners, falling snow and a slowly turning snowflake */
+.ice-frost {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60px 46px at 0 0, rgba(214, 243, 255, 0.28), transparent),
+    radial-gradient(60px 46px at 100% 0, rgba(214, 243, 255, 0.22), transparent),
+    radial-gradient(70px 40px at 0 100%, rgba(214, 243, 255, 0.18), transparent),
+    radial-gradient(70px 40px at 100% 100%, rgba(214, 243, 255, 0.2), transparent);
+}
+
+.ice-flake {
+  display: block;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+  opacity: 0.8;
+  animation: fire-sway 2s ease-in-out infinite alternate;
+}
+
+.ice-spin {
+  animation: gx-turn 18s linear infinite;
+}
+
+.ice-arm {
+  fill: none;
+  stroke: #e6f8ff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.ice-core {
+  fill: #a8e6ff;
+}
+
+/* radar: range rings and a cross, a sweeping beam, contacts lighting up */
+.rd-cross {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      90deg,
+      transparent calc(50% - 0.5px),
+      rgba(0, 255, 213, 0.16) 50%,
+      transparent calc(50% + 0.5px)
+    ),
+    linear-gradient(180deg, transparent calc(50% - 0.5px), rgba(0, 255, 213, 0.16) 50%, transparent calc(50% + 0.5px));
+}
+
+.rd-scope {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 34px, rgba(0, 255, 213, 0.16) 34px 35px);
+  overflow: hidden;
+}
+
+.rd-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(0, 255, 213, 0.38), transparent 70deg);
+  animation: gx-turn 4s linear infinite;
+}
+
+.rd-blip {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #5effe7;
+  box-shadow: 0 0 8px 2px rgba(0, 255, 213, 0.7);
+  opacity: 0;
+  animation: rd-blip 4s ease-out infinite;
+}
+
+@keyframes rd-blip {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.1;
+  }
+}
+
+.rd-ring {
+  fill: #001a16;
+  stroke: #00ffd5;
+  stroke-width: 2;
+}
+
+.rd-ring.is-inner {
+  fill: none;
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.rd-arm {
+  animation: gx-turn 3s linear infinite;
+}
+
+.rd-wedge {
+  fill: rgba(0, 255, 213, 0.3);
+}
+
+.rd-line {
+  stroke: #b3fff2;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.rd-dot {
+  fill: #b3fff2;
+}
+
+/* glitch: scanlines, torn colour bars, </> with a jittering red/blue split */
+.gl-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 2px, rgba(255, 255, 255, 0.045) 2px 3px);
+}
+
+.gl-bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: rgba(255, 0, 200, 0.35);
+  opacity: 0;
+  animation: gl-tear 3s steps(1) infinite;
+}
+
+.gl-bar.is-cyan {
+  background: rgba(0, 255, 240, 0.3);
+}
+
+@keyframes gl-tear {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-12%);
+  }
+  73% {
+    opacity: 0.6;
+    transform: translateX(9%);
+  }
+  76% {
+    opacity: 0;
+  }
+  88% {
+    opacity: 0.8;
+    transform: translateX(4%) scaleY(2);
+  }
+  90% {
+    opacity: 0;
+  }
+}
+
+.gl-code {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gl-code.is-m {
+  stroke: #ff00c8;
+  animation: gl-jitter 2.2s steps(1) infinite;
+}
+
+.gl-code.is-c {
+  stroke: #00fff0;
+  animation: gl-jitter 2.2s steps(1) infinite reverse;
+}
+
+@keyframes gl-jitter {
+  0%,
+  100% {
+    transform: translate(-1.6px, 0);
+  }
+  30% {
+    transform: translate(1.8px, -1px);
+  }
+  55% {
+    transform: translate(-2.6px, 1px);
+  }
+  80% {
+    transform: translate(0.8px, 0);
+  }
+}
+
+/* forest: pines along the bottom, fireflies drifting and blinking, a firefly circling the pine */
+.ff-woods {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 34px;
+  fill: rgba(5, 30, 12, 0.9);
+}
+
+.ff-fly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f4ff9e;
+  box-shadow: 0 0 8px 3px rgba(233, 255, 112, 0.55);
+  animation: ff-fly 6s ease-in-out infinite;
+}
+
+@keyframes ff-fly {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate(0, 0);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(14px, -8px);
+  }
+  50% {
+    opacity: 0.3;
+    transform: translate(26px, 4px);
+  }
+  75% {
+    opacity: 0.95;
+    transform: translate(8px, 10px);
+  }
+}
+
+.ff-tree {
+  fill: #133d1f;
+  stroke: #8fd14f;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.ff-trunk {
+  fill: #6b4423;
+}
+
+.ff-orbit {
+  animation: gx-turn 5s linear infinite;
+}
+
+.ff-glow {
+  fill: #f4ff9e;
+  filter: drop-shadow(0 0 3px #e9ff70);
+}
+
+/* reduced motion: frames stay, the backgrounds stand still. In lite mode they keep moving: only cards on
+   screen animate (see .is-idle), which keeps even a long guestbook light */
 @media (prefers-reduced-motion: reduce) {
   .fx-bg *,
   .fx-emblem * {

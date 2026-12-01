@@ -1468,7 +1468,8 @@
     if (root.dataset.perf === mode) return;
     root.dataset.perf = mode;
     try {
-      localStorage.setItem("perf", mode);
+      if (auto) sessionStorage.setItem("perfAuto", mode);
+      else localStorage.setItem("perfMode", mode);
     } catch (e) {}
     if (!auto) root.dataset.perfLocked = "1";
     syncPerf();
