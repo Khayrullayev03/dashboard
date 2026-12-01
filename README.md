@@ -40,6 +40,7 @@ assets/
     voip.js       схема IP-телефонии (страница услуги #services/voip)
     audit.js      аудит сети: шесть анимированных проверок, этапы и результат (#services/audit)
     pentest.js    пентест: цепочка атаки, шесть этапов методологии, «только по договору» (#services/pentest)
+                  вверху — интро: ник ULTRAVIOLENCE печатается в ASCII, на фоне проявляется лого (assets/img/ultraviolence.png)
     info.js       карта мира и данные посетителя
     netwatch.js   «Инфо»: живая карта атак Kaspersky, сводка атак SANS ISC
     ping.js       «Инфо»: живой пинг до приложений, почты, VPN и провайдеров, полный тест и отчёт

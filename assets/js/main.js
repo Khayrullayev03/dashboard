@@ -606,7 +606,10 @@
     if (service.feature === "voip" && window.VOIP) row.append(window.VOIP.create());
     if (service.feature === "secure" && window.SECURE) row.append(window.SECURE.create());
     if (service.feature === "audit" && window.AUDIT) row.append(window.AUDIT.create());
-    if (service.feature === "pentest" && window.PENTEST) row.append(window.PENTEST.create());
+    if (service.feature === "pentest" && window.PENTEST) {
+      if (window.PENTEST.banner) row.prepend(window.PENTEST.banner());
+      row.append(window.PENTEST.create());
+    }
     return row;
   }
 
