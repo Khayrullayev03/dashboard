@@ -462,7 +462,7 @@
     nick: cleanNick(r.nick),
     text: cleanText(r.body),
     // a special frame the site owner gives to a comment (set in the database, never by visitors)
-    frame: r.frame === "angel" || r.frame === "rose" ? r.frame : "",
+    frame: ["angel", "rose", "cat"].includes(r.frame) ? r.frame : "",
   });
 
   // "angel" frame decor: a sky with drifting clouds and twinkles inside the card, a wing on each side
@@ -601,6 +601,7 @@
   const NICK = {
     angel: "#9fe3ff",
     rose: "#ffc2d1",
+    cat: "#ffcdb2",
     matrix: "#7dffb8",
     fire: "#ffb86b",
     storm: "#c9a7ff",
@@ -722,7 +723,57 @@
     return [bg, chip];
   }
 
-  const DECOR = { matrix: matrixDecor, fire: fireDecor, storm: stormDecor, circuit: circuitDecor };
+  // "cat" frame: cat ears on the card, a blinking tabby face on top, paw prints walking across, a swishing tail
+  function catEar(side) {
+    const svg = svgEl(null, "svg", { viewBox: "0 0 40 30", class: `cat-ear is-${side}`, "aria-hidden": "true" });
+    const g = svgEl(svg, "g", { class: "cat-ear-twitch" });
+    svgEl(g, "path", { d: "M2 30L14 2L38 30Z", class: "cat-ear-out" });
+    svgEl(g, "path", { d: "M10 28L16 12L28 28Z", class: "cat-ear-in" });
+    return svg;
+  }
+  function catFace() {
+    const svg = emblem();
+    svg.setAttribute("class", "fx-emblem cat-face");
+    svgEl(svg, "path", { d: "M-19 -2L-16 -25L-3 -14Z", class: "cat-head" });
+    svgEl(svg, "path", { d: "M19 -2L16 -25L3 -14Z", class: "cat-head" });
+    svgEl(svg, "path", { d: "M-15 -6L-14 -19L-7 -13Z", class: "cat-inner" });
+    svgEl(svg, "path", { d: "M15 -6L14 -19L7 -13Z", class: "cat-inner" });
+    svgEl(svg, "ellipse", { cx: 0, cy: 2, rx: 20, ry: 17, class: "cat-head" });
+    svgEl(svg, "path", { d: "M-4 -14L-3 -8M0 -15L0 -8M4 -14L3 -8", class: "cat-stripes" });
+    svgEl(svg, "ellipse", { cx: -7, cy: 0, rx: 2.6, ry: 3.6, class: "cat-eye" });
+    svgEl(svg, "ellipse", { cx: 7, cy: 0, rx: 2.6, ry: 3.6, class: "cat-eye" });
+    svgEl(svg, "path", { d: "M-2 5L2 5L0 7.5Z", class: "cat-nose" });
+    svgEl(svg, "path", { d: "M0 7.5Q-2 11 -5.5 9.5M0 7.5Q2 11 5.5 9.5", class: "cat-mouth" });
+    svgEl(svg, "path", { d: "M-9 6L-24 3M-9 8L-24 9M9 6L24 3M9 8L24 9", class: "cat-whiskers" });
+    return svg;
+  }
+  function catTail() {
+    const svg = svgEl(null, "svg", { viewBox: "0 0 50 70", class: "cat-tail", "aria-hidden": "true" });
+    const g = svgEl(svg, "g", { class: "cat-tail-swish" });
+    const d = "M4 64C26 62 36 46 28 30C22 18 32 6 44 10";
+    svgEl(g, "path", { d, class: "cat-tail-line" });
+    svgEl(g, "path", { d, class: "cat-tail-fur" });
+    return svg;
+  }
+  function catDecor() {
+    const bg = backdrop();
+    for (let k = 0; k < 8; k++) {
+      const paw = svgEl(bg, "svg", { viewBox: "-11 -9 22 22", class: "cat-paw" });
+      svgEl(paw, "ellipse", { cx: 0, cy: 6, rx: 6, ry: 5 });
+      [
+        [-7, -1],
+        [-2.6, -5],
+        [2.6, -5],
+        [7, -1],
+      ].forEach(([cx, cy]) => svgEl(paw, "ellipse", { cx, cy, rx: 2.4, ry: 3 }));
+      paw.style.left = `${6 + k * 11.5}%`;
+      paw.style.top = `${74 - k * 9 + (k % 2 ? -7 : 5)}%`;
+      paw.style.animationDelay = `${k * 0.45}s`;
+    }
+    return [bg, catEar("left"), catEar("right"), catFace(), catTail()];
+  }
+
+  const DECOR = { matrix: matrixDecor, fire: fireDecor, storm: stormDecor, circuit: circuitDecor, cat: catDecor };
 
   const nickColor = (nick) => {
     const palette = ["#f2334a", "#ff8c9a", "#ffd23f", "#45d483", "#6ed2ff", "#cfd1d7"];
@@ -834,6 +885,7 @@
       li.style.setProperty("--i", Math.min(i, 12));
       if (theme === "angel") li.append(...angelDecor(e.id));
       else if (theme === "rose") li.append(...roseDecor(e.id));
+      else if (theme === "cat") li.append(...catDecor());
       else li.append(...DECOR[theme](rng(e.id)));
       const meta = el("div", "guest-meta");
       const who = el("span", "guest-who", e.nick);
