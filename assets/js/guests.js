@@ -461,7 +461,41 @@
     time: Math.floor(new Date(r.created_at).getTime() / 1000),
     nick: cleanNick(r.nick),
     text: cleanText(r.body),
+    // a special frame the site owner gives to a comment (set in the database, never by visitors)
+    frame: r.frame === "angel" ? "angel" : "",
   });
+
+  // two feathered wings with a halo, drawn as SVG (the right wing mirrors the left one)
+  const WING =
+    "M72 27C61 15 41 6 8 8C20 12 26 14 31 16C19 16 11 19 4 23C17 23 25 23 32 25C22 27 15 31 10 35C26 34 40 31 50 31C58 32 66 31 72 27Z";
+  function wings() {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 160 44");
+    svg.setAttribute("class", "guest-wings");
+    svg.setAttribute("aria-hidden", "true");
+    const add = (parent, tag, attrs) => {
+      const n = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+      parent.append(n);
+      return n;
+    };
+    [false, true].forEach((mirror) => {
+      const outer = add(svg, "g", mirror ? { transform: "translate(160 0) scale(-1 1)" } : {});
+      const flap = add(outer, "g", { class: "guest-wing" });
+      add(flap, "path", { d: WING, class: "guest-wing-shape" });
+      add(flap, "path", {
+        d: "M70 27C56 21 40 16 18 13M68 28C52 26 36 24 16 23M66 29C52 30 38 31 22 32",
+        class: "guest-wing-lines",
+      });
+    });
+    add(svg, "ellipse", { cx: 80, cy: 9, rx: 11, ry: 3.6, class: "guest-halo" });
+    add(svg, "path", {
+      d: "M80 19L82.6 25.4L89 28L82.6 30.6L80 37L77.4 30.6L71 28L77.4 25.4Z",
+      class: "guest-wing-star",
+    });
+    return svg;
+  }
 
   const nickColor = (nick) => {
     const palette = ["#f2334a", "#ff8c9a", "#ffd23f", "#45d483", "#6ed2ff", "#cfd1d7"];
@@ -567,12 +601,14 @@
       return;
     }
     all.slice(0, book.shown).forEach((e, i) => {
-      const legend = e.text.length >= LEGEND;
-      const li = el("li", `guest-entry${legend ? " is-legend" : ""}`);
+      const angel = e.frame === "angel";
+      const legend = !angel && e.text.length >= LEGEND;
+      const li = el("li", `guest-entry${legend ? " is-legend" : ""}${angel ? " is-angel" : ""}`);
       li.style.setProperty("--i", Math.min(i, 12));
+      if (angel) li.append(wings());
       const meta = el("div", "guest-meta");
       const who = el("span", "guest-who", e.nick);
-      who.style.color = legend ? "#ffcf6b" : nickColor(e.nick);
+      who.style.color = angel ? "#9fe3ff" : legend ? "#ffcf6b" : nickColor(e.nick);
       meta.append(el("span", "guest-time", `[${stamp(e.time)}]`), who);
       if (legend) meta.append(el("span", "guest-badge", T("legend")));
       li.append(meta, el("p", "guest-msg", e.text));

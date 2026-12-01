@@ -5908,3 +5908,83 @@ a.svc-name:hover {
   min-height: 40px;
   text-decoration: none;
 }
+
+/* "angel" frame: a blue shimmering border with wings, given by the site owner to a comment */
+.guest-entry.is-angel {
+  position: relative;
+  margin-top: 30px;
+  padding-top: 24px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(rgba(6, 12, 20, 0.94), rgba(6, 12, 20, 0.94)) padding-box,
+    conic-gradient(from var(--gb-spin), #6ed2ff, #e6f8ff, #3a8dff, #9fe3ff, #6ed2ff) border-box;
+  box-shadow:
+    0 0 34px -6px rgba(110, 210, 255, 0.55),
+    inset 0 0 26px -12px rgba(110, 210, 255, 0.5);
+  animation:
+    chip-in 0.45s var(--ease-out) both,
+    gb-spin 6s linear infinite;
+}
+
+.guest-entry.is-angel .guest-msg {
+  color: #e9f7ff;
+}
+
+.guest-wings {
+  position: absolute;
+  top: -27px;
+  left: 50%;
+  width: 150px;
+  height: 42px;
+  translate: -50% 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(110, 210, 255, 0.75));
+  pointer-events: none;
+}
+
+.guest-wing {
+  transform-origin: 72px 27px;
+  animation: guest-flap 2.8s ease-in-out infinite;
+}
+
+.guest-wing-shape {
+  fill: #dff5ff;
+  stroke: #6ed2ff;
+  stroke-width: 1.2;
+}
+
+.guest-wing-lines {
+  fill: none;
+  stroke: #6ed2ff;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.guest-halo {
+  fill: none;
+  stroke: #bff0ff;
+  stroke-width: 1.6;
+}
+
+.guest-wing-star {
+  fill: #ffffff;
+}
+
+@keyframes guest-flap {
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+[data-perf="lite"] .guest-entry.is-angel,
+[data-perf="lite"] .guest-wing {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-entry.is-angel,
+  .guest-wing {
+    animation: none;
+  }
+}
