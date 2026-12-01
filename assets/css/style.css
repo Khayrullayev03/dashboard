@@ -4383,6 +4383,7 @@ html.intro-lock body {
 
 .guest-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 18px 18px 0;
 }
@@ -4461,6 +4462,11 @@ html.intro-lock body {
 
 .guest-emoji-panel[hidden] {
   display: none;
+}
+
+.guest-emoji-btn,
+.guest-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
 .guest-emoji {
