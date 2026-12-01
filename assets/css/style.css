@@ -6286,3 +6286,367 @@ a.svc-name:hover {
     animation: none;
   }
 }
+
+/* ---------- random "cool" frames for everyone else: matrix, fire, storm, gold circuit ---------- */
+.guest-entry.is-themed {
+  position: relative;
+  margin-top: 30px;
+  padding: 34px 16px 16px;
+  border: 2px solid transparent;
+  background:
+    linear-gradient(180deg, var(--t-bg1), var(--t-bg2) 75%) padding-box,
+    linear-gradient(135deg, var(--t-c1), var(--t-c2) 30%, var(--t-c3) 60%, var(--t-c4)) border-box;
+  box-shadow:
+    0 0 30px -8px var(--t-glow),
+    inset 0 0 22px -12px var(--t-glow);
+}
+
+.guest-entry.is-themed > .guest-meta,
+.guest-entry.is-themed > .guest-msg {
+  position: relative;
+  z-index: 1;
+}
+
+.guest-entry.is-themed .guest-msg {
+  color: var(--t-text);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+}
+
+.guest-entry.is-matrix {
+  --t-bg1: #052512;
+  --t-bg2: #010b05;
+  --t-c1: #00ff88;
+  --t-c2: #c8ffe2;
+  --t-c3: #00a85a;
+  --t-c4: #39ff14;
+  --t-glow: rgba(0, 255, 136, 0.45);
+  --t-text: #e8fff2;
+}
+
+.guest-entry.is-fire {
+  --t-bg1: #2e0d02;
+  --t-bg2: #110401;
+  --t-c1: #ff6a00;
+  --t-c2: #ffd000;
+  --t-c3: #ff2d00;
+  --t-c4: #ff9e2c;
+  --t-glow: rgba(255, 106, 0, 0.5);
+  --t-text: #fff3e6;
+}
+
+.guest-entry.is-storm {
+  --t-bg1: #14072e;
+  --t-bg2: #070316;
+  --t-c1: #7b2ff7;
+  --t-c2: #00e5ff;
+  --t-c3: #c77dff;
+  --t-c4: #4cc9f0;
+  --t-glow: rgba(123, 47, 247, 0.5);
+  --t-text: #f1ecff;
+}
+
+.guest-entry.is-circuit {
+  --t-bg1: #1f1606;
+  --t-bg2: #0b0803;
+  --t-c1: #ffb703;
+  --t-c2: #fff1b8;
+  --t-c3: #fb8500;
+  --t-c4: #ffd166;
+  --t-glow: rgba(255, 183, 3, 0.42);
+  --t-text: #fff8e6;
+}
+
+.fx-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* a lane is as tall as the card, so moving it by 100% carries its content across the whole card */
+.fx-lane {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.fx-emblem {
+  position: absolute;
+  top: -29px;
+  left: 50%;
+  width: 56px;
+  height: 56px;
+  translate: -50% 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px var(--t-glow));
+  pointer-events: none;
+}
+
+/* matrix: falling code and a blinking terminal */
+.mx-lane {
+  animation-name: fx-down;
+}
+
+@keyframes fx-down {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+.mx-col {
+  display: block;
+  color: #39ff88;
+  font-size: 10px;
+  line-height: 1.15;
+  white-space: pre;
+  opacity: 0.28;
+  text-shadow: 0 0 6px rgba(57, 255, 136, 0.7);
+}
+
+.mx-term {
+  fill: #021208;
+  stroke: #00ff88;
+  stroke-width: 2;
+}
+
+.mx-prompt {
+  fill: none;
+  stroke: #7dffb8;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mx-cursor {
+  fill: #7dffb8;
+  animation: mx-blink 1s steps(1) infinite;
+}
+
+@keyframes mx-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* fire: embers rising from a glowing base and a dancing flame */
+.fire-base {
+  position: absolute;
+  inset: auto 0 0;
+  height: 60%;
+  background: radial-gradient(70% 100% at 50% 100%, rgba(255, 106, 0, 0.32), transparent 70%);
+  animation: fire-glow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes fire-glow {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.fire-lane {
+  animation-name: fx-up;
+}
+
+@keyframes fx-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(-15%);
+    opacity: 0;
+  }
+}
+
+.fire-ember {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffd000;
+  box-shadow: 0 0 6px 1px rgba(255, 140, 0, 0.9);
+  animation: fire-sway 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes fire-sway {
+  to {
+    transform: translateX(7px);
+  }
+}
+
+.fire-flame {
+  transform-origin: 0 26px;
+  animation: fire-flicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fire-flicker {
+  50% {
+    transform: scale(0.94, 1.08) skewX(3deg);
+  }
+  to {
+    transform: scale(1.03, 0.95) skewX(-3deg);
+  }
+}
+
+.fire-outer {
+  fill: #ff5a00;
+}
+
+.fire-inner {
+  fill: #ffb000;
+}
+
+.fire-core {
+  fill: #fff3b0;
+}
+
+/* storm: slanted rain, lightning flashes and an electric bolt */
+.storm-rain {
+  position: absolute;
+  inset: -26px 0 0;
+  background-image: linear-gradient(105deg, transparent 46%, rgba(190, 210, 255, 0.16) 50%, transparent 54%);
+  background-size: 18px 26px;
+  animation: storm-rain 0.45s linear infinite;
+}
+
+@keyframes storm-rain {
+  to {
+    transform: translateY(26px);
+  }
+}
+
+.storm-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(80% 70% at 50% 20%, rgba(200, 170, 255, 0.5), transparent 70%);
+  opacity: 0;
+  animation: storm-flash 8s linear infinite;
+}
+
+.storm-strike {
+  position: absolute;
+  top: 6%;
+  width: 34px;
+  height: 80%;
+  fill: #e9dcff;
+  filter: drop-shadow(0 0 6px #c77dff);
+  opacity: 0;
+  animation: storm-flash 8s linear infinite;
+}
+
+@keyframes storm-flash {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  89%,
+  91% {
+    opacity: 1;
+  }
+  90%,
+  93% {
+    opacity: 0.2;
+  }
+  92% {
+    opacity: 0.9;
+  }
+}
+
+.storm-ring {
+  fill: #0d0520;
+  stroke: #7b2ff7;
+  stroke-width: 2;
+}
+
+.storm-bolt {
+  fill: #e0d0ff;
+  stroke: #00e5ff;
+  stroke-width: 1;
+  animation: storm-zap 2.6s steps(1) infinite;
+}
+
+@keyframes storm-zap {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.55;
+  }
+  42% {
+    opacity: 1;
+  }
+  44% {
+    opacity: 0.6;
+  }
+  46% {
+    opacity: 1;
+  }
+}
+
+/* gold circuit: traces with running pulses and a CPU */
+.cc-board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cc-trace {
+  fill: none;
+  stroke: rgba(255, 183, 3, 0.22);
+  stroke-width: 1.4;
+}
+
+.cc-pulse {
+  fill: none;
+  stroke: #ffd166;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 8 92;
+  stroke-dashoffset: 100;
+  animation: cc-run 4s linear infinite;
+}
+
+@keyframes cc-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.cc-chip {
+  fill: #1a1205;
+  stroke: #ffb703;
+  stroke-width: 2;
+}
+
+.cc-pin {
+  stroke: #ffd166;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cc-core {
+  fill: #ffd166;
+  transform-origin: 0 0;
+  animation: angel-pulse 1.8s ease-in-out infinite;
+}
+
+/* weak devices and reduced motion: frames stay, the backgrounds stand still */
+[data-perf="lite"] .fx-bg *,
+[data-perf="lite"] .fx-emblem * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-bg *,
+  .fx-emblem * {
+    animation: none;
+  }
+}

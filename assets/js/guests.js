@@ -595,6 +595,135 @@
     return [garden, roseBranch("left"), roseBranch("right"), roseTop()];
   }
 
+  // Everyone else gets one of four "cool" frames. The choice comes from the comment id, so it never changes on
+  // reload, and consecutive ids cycle through all four, so neighbours always differ.
+  const THEMES = ["matrix", "fire", "storm", "circuit"];
+  const NICK = {
+    angel: "#9fe3ff",
+    rose: "#ffc2d1",
+    matrix: "#7dffb8",
+    fire: "#ffb86b",
+    storm: "#c9a7ff",
+    circuit: "#ffd166",
+  };
+  const themeFor = (e) => e.frame || THEMES[((Number(e.id) || 0) * 7 + 3) % THEMES.length];
+  const rng = (seed) => {
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    return () => ((h = (h * 1103515245 + 12345) >>> 0) % 10000) / 10000;
+  };
+  const emblem = () => svgEl(null, "svg", { viewBox: "-30 -30 60 60", class: "fx-emblem", "aria-hidden": "true" });
+  const lane = (cls, left, dur, delay) => {
+    const n = el("span", `fx-lane ${cls}`);
+    n.style.left = `${left}%`;
+    n.style.animationDuration = `${dur}s`;
+    n.style.animationDelay = `-${delay}s`;
+    return n;
+  };
+  const backdrop = () => {
+    const bg = el("div", "fx-bg");
+    bg.setAttribute("aria-hidden", "true");
+    return bg;
+  };
+
+  const GLYPHS = "アイウエオカキクケコサシスセソタチツテト0123456789ABCDEF";
+  function matrixDecor(r) {
+    const bg = backdrop();
+    for (let k = 0; k < 8; k++) {
+      const l = lane("mx-lane", 3 + r() * 92, 4 + r() * 5, r() * 9);
+      const col = el("span", "mx-col");
+      col.textContent = Array.from(
+        { length: 6 + Math.floor(r() * 4) },
+        () => GLYPHS[Math.floor(r() * GLYPHS.length)]
+      ).join("\n");
+      l.append(col);
+      bg.append(l);
+    }
+    const svg = emblem();
+    svgEl(svg, "rect", { x: -22, y: -16, width: 44, height: 32, rx: 6, class: "mx-term" });
+    svgEl(svg, "path", { d: "M-13 -6L-5 0L-13 6", class: "mx-prompt" });
+    svgEl(svg, "rect", { x: -1, y: 4, width: 11, height: 3, class: "mx-cursor" });
+    return [bg, svg];
+  }
+
+  const FLAME =
+    "M0 26C-16 26 -22 12 -16 0C-12 -8 -6 -10 -8 -24C4 -16 12 -8 10 4C14 0 16 -4 15 -10C22 0 22 14 14 22C10 25 5 26 0 26Z";
+  function fireDecor(r) {
+    const bg = backdrop();
+    bg.append(el("span", "fire-base"));
+    for (let k = 0; k < 11; k++) {
+      const l = lane("fire-lane", 3 + r() * 92, 3 + r() * 3.5, r() * 6);
+      l.append(el("span", "fire-ember"));
+      bg.append(l);
+    }
+    const svg = emblem();
+    const g = svgEl(svg, "g", { class: "fire-flame" });
+    svgEl(g, "path", { d: FLAME, class: "fire-outer" });
+    svgEl(g, "path", { d: FLAME, class: "fire-inner", transform: "translate(0 8) scale(0.62)" });
+    svgEl(g, "path", { d: FLAME, class: "fire-core", transform: "translate(0 15) scale(0.3)" });
+    return [bg, svg];
+  }
+
+  const BOLT = "M6 -26L-12 4L0 4L-6 26L14 -6L2 -6Z";
+  function stormDecor(r) {
+    const bg = backdrop();
+    bg.append(el("span", "storm-rain"));
+    const flash = el("span", "storm-flash");
+    const strike = svgEl(null, "svg", { viewBox: "-20 -30 40 60", class: "storm-strike" });
+    svgEl(strike, "path", { d: "M4 -30L-10 -4L0 -4L-8 30L12 -10L2 -10Z" });
+    strike.style.left = `${8 + r() * 70}%`;
+    const dur = `${6 + r() * 5}s`;
+    const delay = `-${r() * 6}s`;
+    [flash, strike].forEach((n) => {
+      n.style.animationDuration = dur;
+      n.style.animationDelay = delay;
+    });
+    bg.append(flash, strike);
+    const svg = emblem();
+    svgEl(svg, "circle", { r: 17, class: "storm-ring" });
+    svgEl(svg, "path", { d: BOLT, class: "storm-bolt" });
+    return [bg, svg];
+  }
+
+  function circuitDecor(r) {
+    const bg = backdrop();
+    const svg = svgEl(bg, "svg", { viewBox: "0 0 100 40", preserveAspectRatio: "none", class: "cc-board" });
+    for (let k = 0; k < 6; k++) {
+      const y1 = 4 + r() * 32;
+      const y2 = Math.max(3, Math.min(37, y1 + (r() < 0.5 ? -1 : 1) * (4 + r() * 8)));
+      const fromLeft = r() < 0.5;
+      const x1 = fromLeft ? 0 : 100;
+      const xa = fromLeft ? 8 + r() * 30 : 92 - r() * 30;
+      const xb = fromLeft ? xa + 6 : xa - 6;
+      const x2 = fromLeft ? Math.min(100, xb + 20 + r() * 40) : Math.max(0, xb - 20 - r() * 40);
+      const d = `M${x1} ${y1.toFixed(1)}L${xa.toFixed(1)} ${y1.toFixed(1)}L${xb.toFixed(1)} ${y2.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      svgEl(svg, "path", { d, class: "cc-trace", "vector-effect": "non-scaling-stroke" });
+      const pulse = svgEl(svg, "path", {
+        d,
+        class: "cc-pulse",
+        pathLength: 100,
+        "vector-effect": "non-scaling-stroke",
+      });
+      pulse.style.animationDuration = `${2.5 + r() * 3}s`;
+      pulse.style.animationDelay = `-${r() * 4}s`;
+    }
+    const chip = emblem();
+    svgEl(chip, "rect", { x: -14, y: -14, width: 28, height: 28, rx: 3, class: "cc-chip" });
+    for (let k = -1; k <= 1; k++) {
+      const o = k * 8;
+      [
+        [o, -14, o, -21],
+        [o, 14, o, 21],
+        [-14, o, -21, o],
+        [14, o, 21, o],
+      ].forEach(([x1, y1, x2, y2]) => svgEl(chip, "line", { x1, y1, x2, y2, class: "cc-pin" }));
+    }
+    svgEl(chip, "rect", { x: -6, y: -6, width: 12, height: 12, rx: 1.5, class: "cc-core" });
+    return [bg, chip];
+  }
+
+  const DECOR = { matrix: matrixDecor, fire: fireDecor, storm: stormDecor, circuit: circuitDecor };
+
   const nickColor = (nick) => {
     const palette = ["#f2334a", "#ff8c9a", "#ffd23f", "#45d483", "#6ed2ff", "#cfd1d7"];
     let h = 0;
@@ -699,16 +828,16 @@
       return;
     }
     all.slice(0, book.shown).forEach((e, i) => {
-      const angel = e.frame === "angel";
-      const rose = e.frame === "rose";
-      const legend = !e.frame && e.text.length >= LEGEND;
-      const li = el("li", `guest-entry${legend ? " is-legend" : ""}${e.frame ? ` is-framed is-${e.frame}` : ""}`);
+      const theme = themeFor(e);
+      const legend = e.text.length >= LEGEND;
+      const li = el("li", `guest-entry is-framed is-${theme}${e.frame ? "" : " is-themed"}`);
       li.style.setProperty("--i", Math.min(i, 12));
-      if (angel) li.append(...angelDecor(e.id));
-      if (rose) li.append(...roseDecor(e.id));
+      if (theme === "angel") li.append(...angelDecor(e.id));
+      else if (theme === "rose") li.append(...roseDecor(e.id));
+      else li.append(...DECOR[theme](rng(e.id)));
       const meta = el("div", "guest-meta");
       const who = el("span", "guest-who", e.nick);
-      who.style.color = angel ? "#9fe3ff" : rose ? "#ffc2d1" : legend ? "#ffcf6b" : nickColor(e.nick);
+      who.style.color = NICK[theme] || nickColor(e.nick);
       meta.append(el("span", "guest-time", `[${stamp(e.time)}]`), who);
       if (legend) meta.append(el("span", "guest-badge", T("legend")));
       li.append(meta, el("p", "guest-msg", e.text));
