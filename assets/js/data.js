@@ -768,9 +768,9 @@ window.PORTFOLIO = {
       id: "pentest",
       scene: "pentest",
       feature: "pentest",
-      title: { ru: "Тест на проникновение", uz: "Kirib borish testi (pentest)", en: "Penetration testing" },
+      title: { ru: "Оценка безопасности", uz: "Xavfsizlik baholash", en: "Security assessment" },
       desc: {
-        ru: "Проверяю защиту так, как это сделал бы реальный злоумышленник, но строго по договору и с письменного разрешения владельца. Прохожу путь от разведки до получения доступа, фиксирую каждый шаг и отдаю отчёт с находками по уровню риска (CVSS) и планом устранения. Работаю только по согласованному списку целей.",
+        ru: "Проверяю защиту так, как это сделал бы реальный атакующий, но строго по договору и с письменного разрешения владельца. Прохожу путь от разведки до получения доступа, фиксирую каждый шаг и отдаю отчёт с находками по уровню риска (CVSS) и планом устранения. Работаю только по согласованному списку целей.",
         uz: "Himoyani haqiqiy buzg‘unchi kabi tekshiraman, lekin faqat shartnoma va egasining yozma ruxsati bilan. Razvedkadan kirishni qo‘lga kiritishgacha bo‘lgan yo‘lni bosib o‘taman, har bir qadamni qayd etaman va xavf darajasi (CVSS) bo‘yicha topilmalar hamda bartaraf etish rejasi bilan hisobot beraman. Faqat kelishilgan maqsadlar ro‘yxati bo‘yicha ishlayman.",
         en: "I test the defences the way a real attacker would, but strictly under contract and with the owner's written permission. I go from reconnaissance to gaining access, record every step and hand over a report with findings rated by risk (CVSS) and a fix plan. I work only within the agreed list of targets.",
       },

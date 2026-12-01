@@ -2833,6 +2833,196 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   }
 }
 
+.pt-explain {
+  gap: 18px;
+}
+
+.pt-net-stage {
+  position: relative;
+  padding: 14px 14px 12px;
+  background: var(--code-bg);
+}
+
+.pt-net-svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.pt-net-svg text {
+  stroke: none;
+}
+
+.pt-ic path,
+.pt-ic rect,
+.pt-ic circle {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pt-ic .pt-thin {
+  stroke-width: 1.1;
+}
+
+.pt-ic .pt-led {
+  fill: var(--muted);
+  stroke: none;
+}
+
+.pt-fw rect {
+  fill: rgba(242, 51, 74, 0.14);
+  stroke: rgba(242, 51, 74, 0.5);
+  stroke-width: 1;
+}
+
+.pt-atk circle,
+.pt-atk path {
+  fill: rgba(242, 51, 74, 0.9);
+  stroke: none;
+}
+
+.pt-nlabel {
+  fill: var(--muted);
+  font: 600 7px var(--mono);
+  text-anchor: middle;
+  letter-spacing: 0.02em;
+}
+
+.pt-red-label {
+  fill: #ff6b7e;
+}
+
+.pt-proto {
+  fill: var(--muted);
+  opacity: 0.85;
+  font: 6.5px var(--mono);
+  text-anchor: middle;
+}
+
+.pt-link {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.3;
+}
+
+.pt-weak-link {
+  stroke: rgba(255, 207, 107, 0.55);
+  stroke-dasharray: 3 3;
+}
+
+.pt-net.pt-weak .pt-weak-link {
+  stroke: #ffcf6b;
+  animation: pt-weakpulse 1s ease-in-out infinite;
+}
+
+@keyframes pt-weakpulse {
+  50% {
+    stroke: var(--accent);
+  }
+}
+
+.pt-pkt {
+  fill: #7fdcff;
+  filter: drop-shadow(0 0 3px rgba(127, 220, 255, 0.8));
+}
+
+.pt-intruder {
+  fill: var(--accent);
+  filter: drop-shadow(0 0 4px rgba(242, 51, 74, 0.9));
+}
+
+.pt-knock {
+  fill: var(--muted);
+  font: 700 7px var(--mono);
+  text-anchor: start;
+  transition: opacity 0.3s;
+}
+
+.pt-knock-no {
+  fill: var(--accent);
+}
+
+.pt-knock-weak {
+  fill: #ffcf6b;
+}
+
+.pt-lock path,
+.pt-lock rect {
+  fill: none;
+  stroke: #45d483;
+  stroke-width: 1.4;
+}
+
+.pt-lock rect {
+  fill: rgba(69, 212, 131, 0.18);
+}
+
+.pt-pc-screen {
+  transition:
+    fill 0.3s,
+    stroke 0.3s;
+}
+
+.pt-net.pt-breached .pt-pc-screen {
+  fill: rgba(242, 51, 74, 0.25);
+  stroke: var(--accent);
+}
+
+.pt-net.pt-locked .pt-pc-screen {
+  stroke: #45d483;
+}
+
+.pt-net-cap {
+  min-height: 2.8em;
+  margin: 10px 4px 0;
+  color: var(--text);
+  font-size: clamp(12px, 3.4cqw, 14px);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pt-phase {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.pt-phase-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  transition:
+    background 0.3s,
+    transform 0.3s;
+}
+
+.pt-phase-dot.is-on {
+  background: var(--accent);
+  transform: scale(1.25);
+}
+
+.pt-legend .facts,
+.pt-legend-term .facts {
+  margin: 0;
+}
+
+.pt-net-stage {
+  container-type: inline-size;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-net.pt-weak .pt-weak-link {
+    animation: none;
+  }
+}
+
 /* pentest: the authorization note is the important one, give it a clear accent */
 .pentest-consent {
   border-left-color: var(--accent);

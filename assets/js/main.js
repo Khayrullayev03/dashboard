@@ -27,6 +27,7 @@
     audit: "services/audit",
     pentest: "services/pentest",
     pentesting: "services/pentest",
+    security: "services/pentest",
     office: "services/cctv",
     cctv: "services/cctv",
     cameras: "services/cctv",
@@ -608,6 +609,7 @@
     if (service.feature === "audit" && window.AUDIT) row.append(window.AUDIT.create());
     if (service.feature === "pentest" && window.PENTEST) {
       if (window.PENTEST.banner) row.prepend(window.PENTEST.banner());
+      if (window.PENTEST.explainer) row.append(window.PENTEST.explainer());
       row.append(window.PENTEST.create());
     }
     return row;
