@@ -462,7 +462,7 @@
     nick: cleanNick(r.nick),
     text: cleanText(r.body),
     // a special frame the site owner gives to a comment (set in the database, never by visitors)
-    frame: r.frame === "angel" ? "angel" : "",
+    frame: r.frame === "angel" || r.frame === "rose" ? r.frame : "",
   });
 
   // "angel" frame decor: a sky with drifting clouds and twinkles inside the card, a wing on each side
@@ -524,6 +524,75 @@
       sky.append(spark);
     }
     return [sky, wing("left"), wing("right"), shiningStar()];
+  }
+
+  // "rose" frame decor: falling petals inside the card, a rose branch on each side and a blooming rose on top
+  function bloom(parent, cx, cy, r) {
+    const g = svgEl(parent, "g", { class: "rose-bloom", transform: `translate(${cx} ${cy})` });
+    for (let k = 0; k < 6; k++)
+      svgEl(g, "ellipse", {
+        rx: (r * 0.55).toFixed(1),
+        ry: (r * 0.36).toFixed(1),
+        cx: (r * 0.42).toFixed(1),
+        transform: `rotate(${k * 60})`,
+        class: "rose-petal-out",
+      });
+    for (let k = 0; k < 5; k++)
+      svgEl(g, "ellipse", {
+        rx: (r * 0.36).toFixed(1),
+        ry: (r * 0.24).toFixed(1),
+        cx: (r * 0.24).toFixed(1),
+        transform: `rotate(${k * 72 + 30})`,
+        class: "rose-petal-in",
+      });
+    const q = (r * 0.12).toFixed(1);
+    svgEl(g, "path", {
+      d: `M0 0m-${q} 0a${q} ${q} 0 1 1 ${q * 2} 0a${q * 2} ${q * 2} 0 1 1 -${q * 4} 0a${q * 3} ${q * 3} 0 1 1 ${q * 6} 0`,
+      class: "rose-swirl",
+    });
+    return g;
+  }
+  function leaf(parent, x, y, angle, size) {
+    svgEl(parent, "path", {
+      d: "M0 0C6 -7 15 -7 20 0C15 6 6 6 0 0Z",
+      transform: `translate(${x} ${y}) rotate(${angle}) scale(${size})`,
+      class: "rose-leaf",
+    });
+  }
+  function roseBranch(side) {
+    const svg = svgEl(null, "svg", { viewBox: "0 0 76 72", class: `rose-branch is-${side}`, "aria-hidden": "true" });
+    const outer = svgEl(svg, "g", side === "right" ? { transform: "translate(76 0) scale(-1 1)" } : {});
+    const sway = svgEl(outer, "g", { class: "rose-sway" });
+    svgEl(sway, "path", { d: "M70 44C56 40 40 32 22 20", class: "rose-stem" });
+    leaf(sway, 52, 37, 200, 0.9);
+    leaf(sway, 38, 29, 160, 0.8);
+    leaf(sway, 46, 33, 120, 0.7);
+    bloom(sway, 19, 17, 15);
+    return svg;
+  }
+  function roseTop() {
+    const svg = svgEl(null, "svg", { viewBox: "-30 -30 60 60", class: "rose-top", "aria-hidden": "true" });
+    svgEl(svg, "circle", { r: 18, class: "rose-top-glow" });
+    leaf(svg, -6, 8, 160, 1);
+    leaf(svg, 6, 8, 20, 1);
+    bloom(svg, 0, 0, 20);
+    return svg;
+  }
+  function roseDecor(seed) {
+    const garden = el("div", "rose-garden");
+    garden.setAttribute("aria-hidden", "true");
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    for (let k = 0; k < 10; k++) {
+      h = (h * 1103515245 + 12345) >>> 0;
+      const fall = el("span", "rose-fall");
+      fall.style.left = `${3 + (h % 94)}%`;
+      fall.style.animationDuration = `${6 + ((h >>> 8) % 50) / 10}s`;
+      fall.style.animationDelay = `-${((h >>> 16) % 90) / 10}s`;
+      fall.append(el("span", "rose-petal"));
+      garden.append(fall);
+    }
+    return [garden, roseBranch("left"), roseBranch("right"), roseTop()];
   }
 
   const nickColor = (nick) => {
@@ -631,13 +700,15 @@
     }
     all.slice(0, book.shown).forEach((e, i) => {
       const angel = e.frame === "angel";
-      const legend = !angel && e.text.length >= LEGEND;
-      const li = el("li", `guest-entry${legend ? " is-legend" : ""}${angel ? " is-angel" : ""}`);
+      const rose = e.frame === "rose";
+      const legend = !e.frame && e.text.length >= LEGEND;
+      const li = el("li", `guest-entry${legend ? " is-legend" : ""}${e.frame ? ` is-framed is-${e.frame}` : ""}`);
       li.style.setProperty("--i", Math.min(i, 12));
       if (angel) li.append(...angelDecor(e.id));
+      if (rose) li.append(...roseDecor(e.id));
       const meta = el("div", "guest-meta");
       const who = el("span", "guest-who", e.nick);
-      who.style.color = angel ? "#9fe3ff" : legend ? "#ffcf6b" : nickColor(e.nick);
+      who.style.color = angel ? "#9fe3ff" : rose ? "#ffc2d1" : legend ? "#ffcf6b" : nickColor(e.nick);
       meta.append(el("span", "guest-time", `[${stamp(e.time)}]`), who);
       if (legend) meta.append(el("span", "guest-badge", T("legend")));
       li.append(meta, el("p", "guest-msg", e.text));

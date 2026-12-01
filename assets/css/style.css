@@ -6106,3 +6106,183 @@ a.svc-name:hover {
     animation: none;
   }
 }
+
+/* "rose" frame: given by the site owner — a pink shimmering border, falling petals inside,
+   a rose branch on each side and a blooming rose on top */
+.guest-entry.is-rose {
+  --wing: clamp(50px, 7vw, 86px);
+  position: relative;
+  margin: 30px calc(var(--wing) - 14px) 6px;
+  padding: 34px 16px 16px;
+  border: 2px solid transparent;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 77, 109, 0.22), transparent 60%) padding-box,
+    linear-gradient(180deg, #3b0b1f, #1c0611 75%) padding-box,
+    conic-gradient(from var(--gb-spin), #ff4d6d, #ffd6de, #c9184a, #ff8fa3, #ff4d6d) border-box;
+  box-shadow:
+    0 0 36px -6px rgba(255, 77, 109, 0.55),
+    inset 0 0 26px -12px rgba(255, 143, 163, 0.5);
+  animation:
+    chip-in 0.45s var(--ease-out) both,
+    gb-spin 6s linear infinite;
+}
+
+.guest-entry.is-rose > .guest-meta,
+.guest-entry.is-rose > .guest-msg {
+  position: relative;
+  z-index: 1;
+}
+
+.guest-entry.is-rose .guest-msg {
+  color: #fff0f3;
+  text-shadow: 0 1px 6px rgba(28, 6, 17, 0.9);
+}
+
+.rose-garden {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* each petal falls through the full height of the card (the wrapper is as tall as the card) */
+.rose-fall {
+  position: absolute;
+  top: -14px;
+  width: 12px;
+  height: 100%;
+  animation: rose-fall 8s linear infinite;
+}
+
+.rose-petal {
+  position: absolute;
+  width: 10px;
+  height: 8px;
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #ffc2d1, #ff4d6d 70%);
+  opacity: 0.85;
+  animation: rose-sway 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes rose-fall {
+  to {
+    transform: translateY(calc(100% + 28px));
+  }
+}
+
+@keyframes rose-sway {
+  from {
+    transform: translateX(-6px) rotate(-30deg);
+  }
+  to {
+    transform: translateX(8px) rotate(50deg);
+  }
+}
+
+.rose-branch {
+  position: absolute;
+  top: -6px;
+  width: var(--wing);
+  height: calc(var(--wing) * 0.95);
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(255, 77, 109, 0.55));
+  pointer-events: none;
+}
+
+.rose-branch.is-left {
+  left: calc(var(--wing) * -1 + 10px);
+}
+
+.rose-branch.is-right {
+  right: calc(var(--wing) * -1 + 10px);
+}
+
+.rose-sway {
+  transform-origin: 70px 44px;
+  animation: rose-branch 3.4s ease-in-out infinite;
+}
+
+@keyframes rose-branch {
+  50% {
+    transform: rotate(-8deg);
+  }
+}
+
+.rose-stem {
+  fill: none;
+  stroke: #2f8a57;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.rose-leaf {
+  fill: #3fae6e;
+  stroke: #1f6b40;
+  stroke-width: 0.8;
+}
+
+.rose-petal-out {
+  fill: #d81b4a;
+  stroke: #ff8fa3;
+  stroke-width: 0.8;
+}
+
+.rose-petal-in {
+  fill: #ff4d6d;
+  stroke: #ffc2d1;
+  stroke-width: 0.6;
+}
+
+.rose-swirl {
+  fill: none;
+  stroke: #ffd6de;
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.rose-top {
+  position: absolute;
+  top: -31px;
+  left: 50%;
+  width: 60px;
+  height: 60px;
+  translate: -50% 0;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(255, 77, 109, 0.7));
+  pointer-events: none;
+}
+
+.rose-top-glow {
+  fill: rgba(255, 143, 163, 0.35);
+  filter: blur(6px);
+  transform-origin: 0 0;
+  animation: angel-pulse 2.4s ease-in-out infinite;
+}
+
+.rose-top .rose-bloom {
+  animation: rose-breathe 3.2s ease-in-out infinite;
+}
+
+@keyframes rose-breathe {
+  50% {
+    scale: 1.08;
+    rotate: 8deg;
+  }
+}
+
+[data-perf="lite"] .guest-entry.is-rose,
+[data-perf="lite"] .rose-top-glow {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-entry.is-rose,
+  .rose-fall,
+  .rose-petal,
+  .rose-sway,
+  .rose-top *,
+  .rose-top .rose-bloom {
+    animation: none;
+  }
+}
