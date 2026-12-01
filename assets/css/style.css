@@ -6656,8 +6656,8 @@ a.svc-name:hover {
 .guest-entry.is-cat {
   --wing: clamp(46px, 6vw, 70px);
   position: relative;
-  margin: 34px calc(var(--wing) - 16px) 6px 14px;
-  padding: 36px 16px 16px;
+  margin: 56px calc(var(--wing) - 16px) 6px 14px;
+  padding: 20px 16px 16px;
   border: 2px solid transparent;
   background:
     radial-gradient(120% 90% at 50% 0%, rgba(224, 170, 255, 0.18), transparent 60%) padding-box,
@@ -6760,61 +6760,6 @@ a.svc-name:hover {
   fill: rgba(255, 158, 187, 0.65);
 }
 
-.cat-face {
-  top: -33px;
-  width: 58px;
-  height: 58px;
-  filter: drop-shadow(0 0 8px rgba(255, 173, 96, 0.55));
-}
-
-.cat-head {
-  fill: #ffad60;
-  stroke: #c46a24;
-  stroke-width: 1.4;
-  stroke-linejoin: round;
-}
-
-.cat-inner {
-  fill: #ff9ebb;
-}
-
-.cat-stripes,
-.cat-mouth {
-  fill: none;
-  stroke: #9c4f17;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-
-.cat-eye {
-  fill: #1c1324;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: cat-blink 4s ease-in-out infinite;
-}
-
-@keyframes cat-blink {
-  0%,
-  90%,
-  100% {
-    transform: scaleY(1);
-  }
-  94% {
-    transform: scaleY(0.12);
-  }
-}
-
-.cat-nose {
-  fill: #ff7aa2;
-}
-
-.cat-whiskers {
-  stroke: #fff4e8;
-  stroke-width: 0.9;
-  stroke-linecap: round;
-  opacity: 0.9;
-}
-
 .cat-tail {
   position: absolute;
   right: calc(var(--wing) * -1 + 8px);
@@ -6851,6 +6796,76 @@ a.svc-name:hover {
   stroke-dasharray: 7 5;
 }
 
+/* ASCII kitten on the top edge: JS moves it with transform and swaps the text frames */
+.cat-run {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 1px);
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cat-run.is-still {
+  left: 50%;
+  translate: -50% 0;
+}
+
+.cat-ascii {
+  width: 15ch;
+  margin: 0;
+  font:
+    700 10px/1 "JetBrains Mono",
+    monospace;
+  color: #ffcdb2;
+  text-shadow:
+    0 0 6px rgba(255, 173, 96, 0.65),
+    0 0 1px #ffad60;
+  white-space: pre;
+}
+
+.cat-run.is-left .cat-ascii {
+  scale: -1 1;
+}
+
+.cat-meow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  padding: 1px 6px;
+  border: 1px solid #e0aaff;
+  border-radius: 8px 8px 8px 2px;
+  background: rgba(42, 21, 56, 0.92);
+  color: #fff4e8;
+  font:
+    600 10px/1.4 "JetBrains Mono",
+    monospace;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -10% 4px;
+  transition:
+    opacity 0.25s ease,
+    translate 0.25s ease;
+}
+
+.cat-run.is-meow .cat-meow {
+  opacity: 1;
+  translate: -10% 0;
+}
+
+@media (min-width: 900px) {
+  .cat-ascii {
+    font-size: 12px;
+  }
+}
+
+/* on phones the kitten needs the whole top edge, so the ears are left out there */
+@media (max-width: 600px) {
+  .cat-ear {
+    display: none;
+  }
+}
+
 [data-perf="lite"] .guest-entry.is-cat {
   animation: none;
 }
@@ -6859,7 +6874,6 @@ a.svc-name:hover {
   .guest-entry.is-cat,
   .cat-paw,
   .cat-ear-twitch,
-  .cat-eye,
   .cat-tail-swish {
     animation: none;
   }

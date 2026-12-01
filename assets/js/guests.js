@@ -723,28 +723,12 @@
     return [bg, chip];
   }
 
-  // "cat" frame: cat ears on the card, a blinking tabby face on top, paw prints walking across, a swishing tail
+  // "cat" frame: cat ears on the card, an ASCII kitten running along the top edge, paw prints, a swishing tail
   function catEar(side) {
     const svg = svgEl(null, "svg", { viewBox: "0 0 40 30", class: `cat-ear is-${side}`, "aria-hidden": "true" });
     const g = svgEl(svg, "g", { class: "cat-ear-twitch" });
     svgEl(g, "path", { d: "M2 30L14 2L38 30Z", class: "cat-ear-out" });
     svgEl(g, "path", { d: "M10 28L16 12L28 28Z", class: "cat-ear-in" });
-    return svg;
-  }
-  function catFace() {
-    const svg = emblem();
-    svg.setAttribute("class", "fx-emblem cat-face");
-    svgEl(svg, "path", { d: "M-19 -2L-16 -25L-3 -14Z", class: "cat-head" });
-    svgEl(svg, "path", { d: "M19 -2L16 -25L3 -14Z", class: "cat-head" });
-    svgEl(svg, "path", { d: "M-15 -6L-14 -19L-7 -13Z", class: "cat-inner" });
-    svgEl(svg, "path", { d: "M15 -6L14 -19L7 -13Z", class: "cat-inner" });
-    svgEl(svg, "ellipse", { cx: 0, cy: 2, rx: 20, ry: 17, class: "cat-head" });
-    svgEl(svg, "path", { d: "M-4 -14L-3 -8M0 -15L0 -8M4 -14L3 -8", class: "cat-stripes" });
-    svgEl(svg, "ellipse", { cx: -7, cy: 0, rx: 2.6, ry: 3.6, class: "cat-eye" });
-    svgEl(svg, "ellipse", { cx: 7, cy: 0, rx: 2.6, ry: 3.6, class: "cat-eye" });
-    svgEl(svg, "path", { d: "M-2 5L2 5L0 7.5Z", class: "cat-nose" });
-    svgEl(svg, "path", { d: "M0 7.5Q-2 11 -5.5 9.5M0 7.5Q2 11 5.5 9.5", class: "cat-mouth" });
-    svgEl(svg, "path", { d: "M-9 6L-24 3M-9 8L-24 9M9 6L24 3M9 8L24 9", class: "cat-whiskers" });
     return svg;
   }
   function catTail() {
@@ -770,7 +754,148 @@
       paw.style.top = `${74 - k * 9 + (k % 2 ? -7 : 5)}%`;
       paw.style.animationDelay = `${k * 0.45}s`;
     }
-    return [bg, catEar("left"), catEar("right"), catFace(), catTail()];
+    const run = el("div", "cat-run");
+    run.setAttribute("aria-hidden", "true");
+    run.append(el("span", "cat-meow", L(C("мяу", "miyov", "meow"))), el("pre", "cat-ascii", CAT_SIT));
+    return [bg, catEar("left"), catEar("right"), catTail(), run];
+  }
+
+  // Frames are 15 columns wide and face right; running left is the same art mirrored with CSS
+  const CAT_COLS = 15;
+  const catArt = (rows) => rows.map((r) => r.padEnd(CAT_COLS)).join("\n");
+  const CAT_BODY = ["(\\      /\\_/\\", " \\\\____/ o o \\", "  \\_ ___  =^=/"];
+  const CAT_RUN = ["  //      \\\\", "   ||    ||", "    \\\\  //", "   ||    ||"].map((legs) =>
+    catArt([...CAT_BODY, legs])
+  );
+  const CAT_SIT = catArt(["    /\\_/\\", "   ( o.o )", "    > ^ <", '   (")_(")~']);
+  const blink = (art) => art.replace("o o", "- -").replace("o.o", "-.-");
+  const cats = new Map();
+  const catSeen =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver((list) => list.forEach((en) => cats.get(en.target)?.show(en.isIntersecting)))
+      : null;
+
+  function stopCats() {
+    cats.forEach((cat) => cat.stop());
+    cats.clear();
+  }
+
+  // Runs while the card is on screen: jumps over the ears, sits at the corners and turns, now and then sits for a "meow"
+  function runCat(li) {
+    const box = li.querySelector(".cat-run");
+    const art = box.querySelector(".cat-ascii");
+    const ears = [...li.querySelectorAll(".cat-ear")];
+    const SPEED = 62;
+    const HOP = 32;
+    const STEP = 7;
+    let W = 0;
+    let rw = 0;
+    let ew = 0;
+    let zones = [];
+    let x = -1;
+    let dir = 1;
+    let mode = "run";
+    let until = 0;
+    let nextSit = performance.now() + 4000 + Math.random() * 5000;
+    let nextBlink = 0;
+    let dist = 0;
+    let last = 0;
+    let raf = 0;
+    let shown = "";
+    const measure = () => {
+      const r = li.getBoundingClientRect();
+      W = li.clientWidth;
+      rw = box.offsetWidth;
+      zones = ears
+        .map((e) => e.getBoundingClientRect())
+        .filter((b) => b.width > 0)
+        .map((b) => {
+          ew = b.width;
+          return b.left + b.width / 2 - r.left - li.clientLeft;
+        });
+    };
+    const lo = () => 10;
+    const hi = () => Math.max(lo(), W - rw - 10);
+    const hop = (px) => {
+      const c = px + rw / 2;
+      let y = 0;
+      for (const z of zones) {
+        // paws and belly take the middle ~3/4 of the art: that part has to clear the ear
+        const d = Math.abs(c - z) / (rw * 0.37 + ew / 2 + 8);
+        if (d < 1) y = Math.max(y, HOP * (1 - d * d));
+      }
+      return y;
+    };
+    const draw = (frame, y, t) => {
+      if (t > nextBlink + 150) nextBlink = t + 2500 + Math.random() * 3000;
+      const txt = t > nextBlink ? blink(frame) : frame;
+      if (txt !== shown) art.textContent = shown = txt;
+      box.style.transform = `translate3d(${x.toFixed(1)}px, ${(-y).toFixed(1)}px, 0)`;
+      box.classList.toggle("is-left", dir < 0 && mode === "run");
+    };
+    const sit = (t, ms, meow) => {
+      mode = "sit";
+      until = t + ms;
+      box.classList.toggle("is-meow", meow);
+      if (meow) nextSit = until + 7000 + Math.random() * 9000;
+    };
+    const tick = (t) => {
+      raf = 0;
+      if (!li.isConnected) return cat.stop();
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0;
+      last = t;
+      if (mode === "sit") {
+        if (t >= until) {
+          mode = "run";
+          box.classList.remove("is-meow");
+          if (x <= lo()) dir = 1;
+          else if (x >= hi()) dir = -1;
+          else if (Math.random() < 0.4) dir = -dir;
+        }
+        draw(CAT_SIT, 0, t);
+      } else {
+        x += dir * SPEED * dt;
+        dist += SPEED * dt;
+        if (x <= lo() || x >= hi()) {
+          x = Math.min(hi(), Math.max(lo(), x));
+          if (hop(x)) dir = x <= lo() ? 1 : -1;
+          else if (t > nextSit) sit(t, 2600, true);
+          else sit(t, 700, false);
+        }
+        const y = hop(x);
+        if (!y && t > nextSit && hop(x + dir * 40) === 0) sit(t, 2600, true);
+        draw(mode === "sit" ? CAT_SIT : y ? CAT_RUN[0] : CAT_RUN[Math.floor(dist / STEP) % 4], y, t);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const cat = {
+      show(on) {
+        if (on && !raf) {
+          measure();
+          if (x < 0) x = lo() + Math.random() * (hi() - lo());
+          x = Math.min(hi(), Math.max(lo(), x));
+          last = 0;
+          raf = requestAnimationFrame(tick);
+        } else if (!on && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      },
+      stop() {
+        cat.show(false);
+        if (catSeen) catSeen.unobserve(li);
+        window.removeEventListener("resize", measure);
+        cats.delete(li);
+      },
+    };
+    if (reduceMotion) {
+      box.classList.add("is-still");
+      return;
+    }
+    cats.set(li, cat);
+    window.addEventListener("resize", measure, { passive: true });
+    if (catSeen) catSeen.observe(li);
+    else cat.show(true);
   }
 
   const DECOR = { matrix: matrixDecor, fire: fireDecor, storm: stormDecor, circuit: circuitDecor, cat: catDecor };
@@ -869,6 +994,7 @@
   function renderBook() {
     if (!bookUI) return;
     const all = entries();
+    stopCats();
     bookUI.list.textContent = "";
     bookUI.countEl.textContent = all.length ? countLabel(all.length) : "";
     if (!all.length) {
@@ -894,6 +1020,7 @@
       if (legend) meta.append(el("span", "guest-badge", T("legend")));
       li.append(meta, el("p", "guest-msg", e.text));
       bookUI.list.append(li);
+      if (theme === "cat") runCat(li);
     });
     bookUI.more.hidden = all.length <= book.shown;
   }
