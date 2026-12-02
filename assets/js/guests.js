@@ -144,6 +144,12 @@
       "Couldn't send, please try later"
     ),
     more: C("[ показать ещё ]", "[ yana ko‘rsatish ]", "[ show more ]"),
+    status: C("статус", "holat", "status"),
+    served: C(
+      ["обслужена {n} компания", "обслужено {n} компании", "обслужено {n} компаний"],
+      ["{n} ta kompaniyaga xizmat ko‘rsatildi"],
+      ["{n} company served", "{n} companies served"]
+    ),
     count: C(
       ["{n} комментарий", "{n} комментария", "{n} комментариев"],
       ["{n} ta izoh"],
@@ -298,6 +304,36 @@
     }
   } catch (e) {
     visit = visit || 1;
+  }
+
+  // Status strip: companies served (data.js → clients), one cell per company
+  const statusBox = page.querySelector("[data-guest-served]");
+  function renderStatus(animate) {
+    const total = Number((window.PORTFOLIO || {}).clients) || 0;
+    if (!statusBox || !total) return;
+    const [before, after] = countLabel(total, "served").split(String(total));
+    const num = el("b", "gs-num", String(total));
+    const text = el("p", "gs-text");
+    text.append(before || "", num, after || "");
+    const cells = el("div", "gs-cells");
+    cells.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < total; i++) {
+      const c = el("i");
+      c.style.setProperty("--i", i);
+      cells.append(c);
+    }
+    const body = el("div", "gs-body");
+    body.append(el("span", "gs-chip", L(TX.status)), text, cells);
+    statusBox.classList.toggle("is-filling", !!animate && !reduceMotion);
+    statusBox.replaceChildren(bar("~/guests/status", el("span", "live", "● ok")), body);
+    if (!animate || reduceMotion) return;
+    const t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / 1400);
+      num.textContent = String(Math.round(total * (1 - (1 - k) ** 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   const greetBox = page.querySelector("[data-guest-greet]");
@@ -1281,8 +1317,8 @@
     return [...byId.values()].sort((a, b) => b.time - a.time || (a.id < b.id ? 1 : -1));
   }
 
-  function countLabel(n) {
-    const forms = L(TX.count);
+  function countLabel(n, key = "count") {
+    const forms = L(TX[key]);
     let i = forms.length - 1;
     if (forms.length === 3) {
       const d = n % 10;
@@ -1398,6 +1434,7 @@
     if (!started) {
       started = true;
       renderTest();
+      renderStatus(true);
       buildBook();
       locate().then(() => renderGreeting(false));
     }
@@ -1416,6 +1453,7 @@
   });
   document.addEventListener("langchange", () => {
     if (!started) return;
+    renderStatus(false);
     renderGreeting(false);
     renderTest();
     labelBook();

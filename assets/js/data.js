@@ -135,7 +135,7 @@ window.PORTFOLIO = {
     { label: "instagram", value: "@_ultraviolence_03", href: "https://www.instagram.com/_ultraviolence_03/" },
   ],
 
-  clients: 30,
+  clients: 38,
 
   focus: [
     {

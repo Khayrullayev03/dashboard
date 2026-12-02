@@ -24,6 +24,8 @@
   const PAGES = ["home", "services", "about", "info", "checklist", "guests", "contact"];
   const ALIASES = {
     who: "guests",
+    guestbook: "guests",
+    book: "guests",
     audit: "services/audit",
     pentest: "services/pentest",
     pentesting: "services/pentest",
