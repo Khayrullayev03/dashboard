@@ -2,7 +2,7 @@
   "use strict";
 
   const I18N = window.I18N;
-  const page = document.querySelector('[data-page="info"]');
+  const page = document.querySelector('[data-page="checklist"]');
   if (!I18N || !page) return;
   const L = (v) => I18N.pick(v);
 
@@ -953,7 +953,7 @@
     }
   }
 
-  document.addEventListener("pagechange", (event) => event.detail === "info" && start());
+  document.addEventListener("pagechange", (event) => event.detail === "checklist" && start());
   document.addEventListener("langchange", () => {
     if (!started) return;
     renderConn();
@@ -961,5 +961,5 @@
     applyText(toolsRoot);
     cards.forEach((c) => c.render());
   });
-  if (document.documentElement.dataset.view === "info") start();
+  if (document.documentElement.dataset.view === "checklist") start();
 })();

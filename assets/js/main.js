@@ -21,7 +21,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const skillById = new Map(skills.map((s) => [s.id, s]));
   const LEVELS = { basic: 3, intermediate: 6, confident: 8, advanced: 9, expert: 10 };
-  const PAGES = ["home", "services", "about", "info", "guests", "contact"];
+  const PAGES = ["home", "services", "about", "info", "checklist", "guests", "contact"];
   const ALIASES = {
     who: "guests",
     audit: "services/audit",
@@ -38,6 +38,11 @@
     experience: "about",
     projects: "about",
     terminal: "info",
+    check: "checklist",
+    checks: "checklist",
+    tests: "checklist",
+    ping: "checklist",
+    speed: "checklist",
     guestbook: "guests",
     guest: "guests",
   };
@@ -1376,6 +1381,13 @@
       if (a.getAttribute("href") === `#${id}`) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
+    // on phones the menu is a scrolling strip: bring the current item into view inside it
+    const current = navLinks.find((a) => a.getAttribute("href") === `#${id}`);
+    const strip = current && current.parentElement;
+    if (strip && strip.scrollWidth > strip.clientWidth + 1) {
+      const left = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+      strip.scrollTo({ left: Math.max(0, left), behavior: withAnimation ? "smooth" : "instant" });
+    }
     if (brandPath)
       brandPath.textContent =
         id === "home" ? "~" : id === "services" && state.sub ? `~/services/${state.sub}` : `~/${id}`;

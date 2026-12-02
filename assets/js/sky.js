@@ -416,7 +416,7 @@
   }
 
   function sync() {
-    const on = root.dataset.view === "info" && !document.hidden && visible;
+    const on = root.dataset.view === "checklist" && !document.hidden && visible;
     if (on && !SAT && !failed) {
       init();
       return render();

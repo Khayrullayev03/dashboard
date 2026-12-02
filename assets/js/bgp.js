@@ -313,7 +313,7 @@
 
   // ---------- lifecycle ----------
   function sync() {
-    const on = root.dataset.view === "info" && !document.hidden;
+    const on = root.dataset.view === "checklist" && !document.hidden;
     wanted = on;
     if (on && visible) {
       if (!net) loadNet();

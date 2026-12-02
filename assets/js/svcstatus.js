@@ -130,7 +130,7 @@
   }
 
   function sync() {
-    const on = root.dataset.view === "info" && !document.hidden && visible;
+    const on = root.dataset.view === "checklist" && !document.hidden && visible;
     clearInterval(timer);
     if (!on) return;
     if (!data || Date.now() - new Date(data.fetched_at).getTime() > 60000) load();

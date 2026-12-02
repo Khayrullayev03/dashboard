@@ -304,7 +304,7 @@
   fullBtn.addEventListener("click", () => start("full"));
   stopBtn.addEventListener("click", stop);
   document.addEventListener("langchange", render);
-  document.addEventListener("pageleave", (e) => e.detail && e.detail.from === "info" && stop());
+  document.addEventListener("pageleave", (e) => e.detail && e.detail.from === "checklist" && stop());
   // closing the panel stops a running test
   const panel = box.closest("details");
   if (panel) panel.addEventListener("toggle", () => !panel.open && stop());

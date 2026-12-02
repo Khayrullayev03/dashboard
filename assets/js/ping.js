@@ -503,7 +503,7 @@
   }
 
   function active() {
-    return started && onScreen && !document.hidden && document.documentElement.dataset.view === "info";
+    return started && onScreen && !document.hidden && document.documentElement.dataset.view === "checklist";
   }
 
   function scheduleLive(id) {
@@ -732,7 +732,7 @@
   } else onScreen = true;
 
   document.addEventListener("pagechange", (event) => {
-    if (event.detail === "info" && onScreen) start();
+    if (event.detail === "checklist" && onScreen) start();
   });
   document.addEventListener("langchange", () => {
     if (!started) return;

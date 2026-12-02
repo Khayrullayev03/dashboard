@@ -7,7 +7,8 @@
   const { t } = I18N;
 
   const frameBox = page.querySelector("[data-net-frame]");
-  const statsRoot = page.querySelector("[data-net-stats]");
+  // the attack map lives on Info, the daily attack summary on the checklist page
+  const statsRoot = document.querySelector("[data-net-stats]");
 
   const API = "https://isc.sans.edu/api/";
   const PORTS = {
@@ -261,14 +262,14 @@
     started = true;
     loadStats();
     timer = setInterval(
-      () => document.documentElement.dataset.view === "info" && !document.hidden && loadStats(),
+      () => document.documentElement.dataset.view === "checklist" && !document.hidden && loadStats(),
       5 * 60 * 1000
     );
   }
 
   document.addEventListener("pagechange", (event) => {
+    if (event.detail === "checklist") start();
     if (event.detail === "info") {
-      start();
       showMap();
     } else {
       clearTimeout(unloadTimer);
@@ -283,9 +284,7 @@
     const btn = frameBox && frameBox.querySelector(".net-load");
     if (btn) btn.textContent = t("net.loadMap");
   });
-  if (document.documentElement.dataset.view === "info") {
-    start();
-    showMap();
-  }
+  if (document.documentElement.dataset.view === "info") showMap();
+  if (document.documentElement.dataset.view === "checklist") start();
   renderStats(false);
 })();
