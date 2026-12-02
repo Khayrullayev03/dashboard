@@ -1335,6 +1335,8 @@
     if (frameSeen) frameSeen.disconnect();
     bookUI.list.textContent = "";
     bookUI.countEl.textContent = all.length ? countLabel(all.length) : "";
+    // the stats dashboard above the book (guest-stats.js) draws from the same entries
+    if (book.stored) document.dispatchEvent(new CustomEvent("guestbook:data", { detail: { entries: all } }));
     if (!all.length) {
       if (ready) {
         bookUI.list.append(el("li", "guest-empty", book.stored ? T("empty") : book.failed ? T("error") : T("loading")));
