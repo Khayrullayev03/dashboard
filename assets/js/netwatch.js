@@ -1,14 +1,11 @@
 (function () {
   "use strict";
 
+  // Today's attack summary from SANS ISC honeypot sensors, on the checklist page
   const I18N = window.I18N;
-  const page = document.querySelector('[data-page="info"]');
-  if (!I18N || !page) return;
-  const { t } = I18N;
-
-  const frameBox = page.querySelector("[data-net-frame]");
-  // the attack map lives on Info, the daily attack summary on the checklist page
   const statsRoot = document.querySelector("[data-net-stats]");
+  if (!I18N || !statsRoot) return;
+  const { t } = I18N;
 
   const API = "https://isc.sans.edu/api/";
   const PORTS = {
@@ -86,73 +83,6 @@
     bar.append(el("span", null, path), el("span", null, label));
     box.append(bar, body);
     return box;
-  }
-
-  let mapWanted = false;
-  let unloadTimer = 0;
-
-  function offerFrame() {
-    if (!frameBox || frameBox.querySelector("iframe, .net-load")) return;
-    const btn = el("button", "cta-btn is-primary net-load", t("net.loadMap"));
-    btn.type = "button";
-    btn.addEventListener("click", () => {
-      mapWanted = true;
-      btn.remove();
-      loadFrame();
-    });
-    const loading = frameBox.querySelector(".net-loading");
-    if (loading) loading.hidden = true;
-    frameBox.append(btn);
-  }
-
-  function unloadFrame() {
-    if (!frameBox) return;
-    const frame = frameBox.querySelector("iframe");
-    if (frame) {
-      frame.src = "about:blank";
-      frame.remove();
-    }
-    frameBox.classList.remove("is-ready");
-  }
-
-  // The attack map is a full 3D globe: it runs only while its box is on screen, and is unloaded
-  // 3 seconds after it scrolls away (it comes back when it is scrolled into view again).
-  let mapSeen = false;
-  const mapWatch =
-    frameBox && "IntersectionObserver" in window
-      ? new IntersectionObserver(([entry]) => {
-          mapSeen = entry.isIntersecting;
-          clearTimeout(unloadTimer);
-          if (document.documentElement.dataset.view !== "info") return;
-          if (mapSeen) showMap();
-          else unloadTimer = setTimeout(() => !mapSeen && unloadFrame(), 3000);
-        })
-      : null;
-  if (mapWatch) mapWatch.observe(frameBox);
-
-  // It starts by itself only on a computer in the full mode; phones, tablets and lite mode get a button
-  const bigScreen = window.matchMedia("(pointer: fine) and (min-width: 1024px)");
-  function showMap() {
-    clearTimeout(unloadTimer);
-    if (mapWatch && !mapSeen) return;
-    if (mapWanted || (bigScreen.matches && document.documentElement.dataset.perf !== "lite")) loadFrame();
-    else offerFrame();
-  }
-
-  function loadFrame() {
-    if (!frameBox || frameBox.querySelector("iframe")) return;
-    const loading = frameBox.querySelector(".net-loading");
-    if (loading) loading.hidden = false;
-    const lang = I18N.lang === "en" ? "en" : "ru";
-    const frame = document.createElement("iframe");
-    frame.src = `https://cybermap.kaspersky.com/${lang}/widget/dynamic/dark`;
-    frame.title = t("net.mapTitle");
-    frame.loading = "lazy";
-    frame.referrerPolicy = "no-referrer";
-    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox");
-    frame.setAttribute("allowfullscreen", "");
-    frame.addEventListener("load", () => frameBox.classList.add("is-ready"));
-    frameBox.append(frame);
   }
 
   async function getJSON(path) {
@@ -267,24 +197,8 @@
     );
   }
 
-  document.addEventListener("pagechange", (event) => {
-    if (event.detail === "checklist") start();
-    if (event.detail === "info") {
-      showMap();
-    } else {
-      clearTimeout(unloadTimer);
-      unloadFrame();
-    }
-  });
-  document.addEventListener("pageleave", (event) => {
-    if (event.detail && event.detail.from === "info" && event.detail.to !== "info") unloadFrame();
-  });
-  document.addEventListener("langchange", () => {
-    renderStats(false);
-    const btn = frameBox && frameBox.querySelector(".net-load");
-    if (btn) btn.textContent = t("net.loadMap");
-  });
-  if (document.documentElement.dataset.view === "info") showMap();
+  document.addEventListener("pagechange", (event) => event.detail === "checklist" && start());
+  document.addEventListener("langchange", () => renderStats(false));
   if (document.documentElement.dataset.view === "checklist") start();
   renderStats(false);
 })();
