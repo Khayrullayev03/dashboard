@@ -700,8 +700,13 @@ main {
 .home-logo {
   width: min(640px, 86vw, 68svh);
   cursor: pointer;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.35) 70%, transparent);
+  filter: drop-shadow(0 0 40px rgba(0, 0, 0, 0.85));
   animation: flicker 5s steps(1) infinite;
+}
+
+/* weak devices: the same look, without the flicker (a flickering layer re-draws its 40px shadow every frame) */
+[data-perf="lite"] .home-logo {
+  animation: none;
 }
 
 .page-home.is-intro .hero {
@@ -3381,7 +3386,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 }
 
 .page-home .home-logo .ascii-red {
-  text-shadow: 0 0 16px var(--accent-glow);
+  text-shadow: 0 0 calc(14px + var(--beat, 0) * 26px) var(--accent-glow);
 }
 
 .ascii-bg.is-glitching {
