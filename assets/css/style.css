@@ -3478,6 +3478,58 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   padding: 1px 0;
 }
 
+/* [ expand ]: the chat over the whole page */
+html.hc-lock {
+  overflow: hidden;
+}
+
+.hackchat.is-open {
+  position: fixed;
+  inset: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background: #070608;
+  /* dims the whole page behind the open chat */
+  box-shadow:
+    0 0 0 100vmax rgba(0, 0, 0, 0.82),
+    0 30px 120px rgba(0, 0, 0, 0.85);
+}
+
+.hackchat.is-open .hc-body {
+  background: #000;
+}
+
+.hackchat.is-open .hc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.hackchat.is-open .hc-body {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 190px;
+}
+
+.hackchat.is-open .hc {
+  font-size: 13.5px;
+}
+
+@media (max-width: 720px) {
+  .hackchat.is-open {
+    inset: 0;
+    border-radius: 0;
+  }
+
+  .hackchat.is-open .hc-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* new lines sit at the bottom, like in a real chat client */
 .hc-log li:first-child {
   margin-top: auto;

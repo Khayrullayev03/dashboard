@@ -15,119 +15,416 @@
   const chance = (p) => Math.random() < p;
 
   // ---------- people: ~300 in the channel, a few dozen of them talk ----------
-  const STEMS = [
-    "kr4ken",
-    "n0va",
-    "gh0st",
-    "vex",
-    "nullptr",
-    "r00t",
-    "sh4dow",
-    "p1xel",
-    "m0th",
-    "d3vnull",
-    "hex",
-    "tr1x",
-    "synack",
-    "static",
-    "warden",
-    "zer0",
-    "byte",
-    "cr0w",
-    "v0id",
-    "neon",
-    "fr0st",
-    "r4ven",
-    "ech0",
-    "sp1ke",
-    "lynx",
-    "c0de",
-    "blade",
+  // Nicks are built in different styles (plain words, names with digits, word pairs, a little leet,
+  // |afk and [m] bridge suffixes) and every stem is used once, so the list reads like a real channel.
+  const OWNER = "ULTRAVIOLENCE";
+  const WORDS = [
+    "kernelpanic",
+    "segfault",
+    "bluescreen",
+    "coldbrew",
+    "nightowl",
+    "darkmatter",
+    "entropy",
+    "stderr",
+    "localhost",
+    "packetloss",
+    "jitter",
+    "subnet",
+    "deadlock",
     "glitch",
-    "phant0m",
-    "drift",
-    "rogue",
-    "cipher",
-    "shard",
-    "nyx",
-    "kyro",
-    "vort3x",
-    "h4wk",
-    "ion",
-    "jinx",
-    "korr",
-    "lumen",
-    "mute",
-    "onyx",
-    "pulse",
-    "quill",
-    "rift",
-    "sable",
-    "t0x",
-    "umbra",
-    "vapor",
+    "obsidian",
+    "quartz",
+    "basalt",
+    "tundra",
+    "aurora",
+    "nebula",
+    "quasar",
+    "pulsar",
+    "eclipse",
+    "solstice",
+    "equinox",
+    "monsoon",
+    "typhoon",
+    "drizzle",
+    "frost",
+    "ember",
+    "cinder",
+    "smoke",
+    "mirage",
+    "specter",
     "wraith",
-    "xeno",
-    "yuki",
-    "zephyr",
-    "ash",
-    "bit",
-    "dusk",
-    "flux",
-    "grim",
-    "haze",
-    "ink",
-    "kilo",
-    "lux",
-    "mako",
+    "banshee",
+    "raven",
+    "magpie",
+    "falcon",
+    "kestrel",
+    "heron",
+    "lynx",
+    "ocelot",
+    "jackal",
+    "coyote",
+    "badger",
+    "otter",
+    "marten",
+    "ferret",
+    "mantis",
+    "hornet",
+    "cicada",
+    "moth",
+    "beetle",
+    "nibble",
+    "bitflip",
+    "checksum",
+    "cronjob",
+    "daemon",
+    "zombie",
+    "orphan",
+    "socket",
+    "buffer",
+    "cookie",
+    "proxy",
+    "tunnel",
+    "relay",
+    "netmask",
+    "gateway",
+    "bastion",
+    "sandbox",
+    "honeypot",
+    "loopback",
+    "uptime",
+    "latency",
+    "bandwidth",
+    "firmware",
+    "bootloader",
+    "kernel",
+    "syscall",
+    "mutex",
+    "semaphore",
+    "pointer",
+    "register",
+    "opcode",
+    "bytecode",
+    "lambda",
+    "closure",
+    "recursion",
+    "iterator",
+    "vector",
+    "matrix",
+    "tensor",
+    "voxel",
+    "pixel",
+    "shader",
+    "sprite",
+    "polygon",
+    "vertex",
     "nomad",
-    "orbit",
-    "pyre",
-    "qubit",
-    "rook",
-    "silk",
-    "tango",
-    "unit",
-    "volt",
-    "wisp",
-    "zinc",
+    "drifter",
+    "wanderer",
+    "stranger",
+    "outsider",
+    "lurker",
+    "insomniac",
+    "hermit",
+    "ronin",
+    "samurai",
+    "monk",
+    "oracle",
+    "prophet",
+    "alchemist",
+    "tinker",
+    "cobbler",
+    "glassblower",
+    "ferryman",
+    "lamplighter",
+    "nightshift",
+    "graveyard",
+    "overclock",
+    "underscore",
+    "backslash",
+    "semicolon",
+    "tilde",
+    "caret",
+    "ampersand",
+    "asterisk",
+    "kelvin",
+    "joule",
+    "tesla",
+    "ohm",
+    "ampere",
+    "hertz",
+    "decibel",
+    "lumen",
+    "photon",
+    "neutrino",
+    "boson",
+    "gluon",
+    "quark",
+    "muon",
+    "isotope",
+    "catalyst",
+    "solvent",
+    "reagent",
+    "titanium",
+    "cobalt",
+    "nickel",
+    "bismuth",
+    "gallium",
+    "argon",
+    "xenon",
+    "krypton",
+    "radon",
+    "helium",
+    "carbon",
+    "silicon",
+    "graphite",
   ];
-  const TAILS = [
-    "",
-    "_",
-    "__",
-    "x",
-    "0",
-    "1",
-    "7",
-    "13",
-    "42",
-    "77",
-    "99",
-    "_sec",
-    "_ops",
-    "_dev",
-    "_404",
-    "x86",
-    "_rx",
-    "_tm",
-    "_lab",
-    "_net",
+  const FIRST = [
+    "alex",
+    "max",
+    "dima",
+    "sasha",
+    "nikita",
+    "artem",
+    "ilya",
+    "roma",
+    "anton",
+    "kirill",
+    "oleg",
+    "denis",
+    "pavel",
+    "igor",
+    "vlad",
+    "bogdan",
+    "emil",
+    "jan",
+    "lukas",
+    "erik",
+    "marco",
+    "luca",
+    "matteo",
+    "hugo",
+    "leo",
+    "noah",
+    "liam",
+    "ethan",
+    "ryan",
+    "kevin",
+    "jason",
+    "chris",
+    "mike",
+    "tom",
+    "ben",
+    "sam",
+    "jack",
+    "adam",
+    "daniel",
+    "viktor",
+    "andrei",
+    "stefan",
+    "milan",
+    "tomas",
+    "pieter",
+    "lars",
+    "nils",
+    "sven",
+    "kai",
+    "yuki",
+    "hiro",
+    "kenji",
+    "ren",
+    "jun",
+    "chen",
+    "wei",
+    "lin",
+    "arjun",
+    "rahul",
+    "omar",
+    "karim",
+    "yusuf",
+    "emre",
+    "arda",
+    "burak",
+    "timo",
+    "jussi",
+    "mateus",
+    "diego",
+    "pablo",
+    "javi",
+    "rafa",
+    "nico",
+    "felix",
+    "oskar",
+    "axel",
+    "marek",
+    "pavol",
+    "rasmus",
+    "joel",
   ];
+  const ADJ = [
+    "dark",
+    "cold",
+    "quiet",
+    "lazy",
+    "sleepy",
+    "silent",
+    "lost",
+    "broken",
+    "rusty",
+    "blue",
+    "grey",
+    "late",
+    "tiny",
+    "old",
+    "wild",
+    "pale",
+    "lucky",
+    "sad",
+    "odd",
+    "slow",
+  ];
+  const NOUN = [
+    "otter",
+    "moth",
+    "fox",
+    "owl",
+    "cat",
+    "wolf",
+    "crow",
+    "bear",
+    "frog",
+    "toad",
+    "goat",
+    "seal",
+    "hare",
+    "duck",
+    "yak",
+    "ant",
+    "eel",
+    "bee",
+    "pug",
+    "elk",
+  ];
+  const TECH = [
+    "0xdeadbeef",
+    "0xc0ffee",
+    "0xbadf00d",
+    "chmod777",
+    "dev_null",
+    "sigkill",
+    "sigterm",
+    "eof",
+    "nop_sled",
+    "tty0",
+    "127001",
+    "rm_rf",
+    "void_main",
+    "exit0",
+    "int3",
+    "ret2home",
+    "null_byte",
+    "sudo_su",
+    "printf",
+    "malloc",
+  ];
+  const used = new Set();
+  const fresh1 = (list) => {
+    const free = list.filter((w) => !used.has(w));
+    if (!free.length) return null;
+    const w = pick(free);
+    used.add(w);
+    return w;
+  };
+  const digits = () =>
+    pick([
+      String(rnd(100)).padStart(2, "0"),
+      String(1985 + rnd(22)),
+      String(1985 + rnd(22)).slice(2),
+      String(rnd(1000)),
+      "7",
+      "1",
+    ]);
+  const leet = (w) => w.replace(/[oeai]/g, (c) => (chance(0.45) ? { o: "0", e: "3", a: "4", i: "1" }[c] : c));
+  const STYLES = [
+    [24, () => fresh1(WORDS)],
+    [
+      14,
+      () => {
+        const w = fresh1(WORDS);
+        return w && w + digits();
+      },
+    ],
+    [
+      13,
+      () => {
+        const f = fresh1(FIRST);
+        return f && `${f}${pick(["_", "", "-"])}${pick("abcdefghiklmnoprstvz")}`;
+      },
+    ],
+    [
+      9,
+      () => {
+        const f = fresh1(FIRST);
+        return f && f + digits();
+      },
+    ],
+    [
+      8,
+      () => {
+        const w = fresh1(WORDS);
+        return w && leet(w);
+      },
+    ],
+    [10, () => `${pick(ADJ)}${pick(["", "_"])}${pick(NOUN)}`],
+    [5, () => fresh1(TECH)],
+    [
+      6,
+      () => {
+        const w = fresh1(WORDS);
+        return w && w[0].toUpperCase() + w.slice(1);
+      },
+    ],
+    [
+      6,
+      () => {
+        const w = fresh1(chance(0.5) ? WORDS : FIRST);
+        return w && w + pick(["|afk", "|away", "[m]", "[m]", "`", "^", "_", "__", "-"]);
+      },
+    ],
+    [
+      5,
+      () => {
+        const f = fresh1(FIRST);
+        return f && f[0].toUpperCase() + f.slice(1);
+      },
+    ],
+  ];
+  const styleTotal = STYLES.reduce((a, [w]) => a + w, 0);
+  function makeNick() {
+    let r = rnd(styleTotal);
+    for (const [w, fn] of STYLES) {
+      if ((r -= w) < 0) return fn();
+    }
+    return null;
+  }
   const ALL = [];
-  const seenNick = new Set();
-  while (ALL.length < 340) {
-    const n = pick(STEMS) + pick(TAILS);
-    if (seenNick.has(n) || n.length > 14) continue;
-    seenNick.add(n);
+  const seenNick = new Set([OWNER.toLowerCase()]);
+  for (let guard = 0; ALL.length < 420 && guard < 30000; guard++) {
+    const n = makeNick();
+    if (!n || n.length > 16 || seenNick.has(n.toLowerCase())) continue;
+    seenNick.add(n.toLowerCase());
     ALL.push(n);
   }
-  let online = ALL.slice(0, 300);
-  const away = ALL.slice(300);
-  const OPS = new Set(online.slice(0, 3));
-  let talkers = online.slice(0, 40);
+  // the channel starts empty: the owner joins first (op, never leaves, doesn't post), then ~300 people
+  let online = [];
+  const away = [...ALL];
+  const OPS = new Set([OWNER, ...ALL.slice(0, 2)]);
+  const TALK = new Set(ALL.slice(2, 44));
+  const TARGET = 285 + rnd(31);
+  let ramped = false;
   const COLORS = ["#f2334a", "#e8e8ea", "#9aa0a8", "#ff7d8c", "#c9a7ff", "#7fd1ff", "#ffb36b", "#8fe3b0"];
-  const nickColor = (nick) => COLORS[[...nick].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+  const nickColor = (nick) =>
+    nick === OWNER ? "#f2334a" : COLORS[[...nick].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
   const cloak = () => `${rnd(65536).toString(16).padStart(4, "0")}.${rnd(65536).toString(16).padStart(4, "0")}.cloak`;
 
   // ---------- vocabulary ----------
@@ -554,37 +851,20 @@
   // ---------- conversation ----------
   let last = { nick: "", org: "", kind: "", prev: "" };
   function speaker() {
-    const pool = chance(0.9) && talkers.length > 3 ? talkers : online;
-    let n;
-    do n = pick(pool);
-    while (n === last.nick);
-    return n;
+    // nobody speaks before their join line is on screen
+    const here = online.filter((n) => n !== OWNER && n !== last.nick && !joinBuf.includes(n));
+    const talk = here.filter((n) => TALK.has(n));
+    if (here.length) return pick(talk.length >= 3 && chance(0.9) ? talk : here);
+    return pick(online.filter((n) => n !== OWNER)) || "lurker";
   }
-  const mask = (n) => `~${n.replace(/_+$/, "")}@${cloak()}`;
+  const mask = (n) =>
+    `~${
+      n
+        .replace(/[^a-z0-9]/gi, "")
+        .slice(0, 10)
+        .toLowerCase() || "user"
+    }@${cloak()}`;
   function compose() {
-    if (chance(0.07)) {
-      const joining = away.length && online.length < 306 && (online.length < 300 || chance(0.5));
-      if (joining) {
-        const n = away.splice(rnd(away.length), 1)[0];
-        online.push(n);
-        if (chance(0.3) && talkers.length < 48) talkers.push(n);
-        return { system: `${n} (${mask(n)}) has joined #lobby`, users: true };
-      }
-      const n = pick(online.filter((x) => x !== last.nick && !OPS.has(x)));
-      online = online.filter((x) => x !== n);
-      talkers = talkers.filter((x) => x !== n);
-      away.push(n);
-      const why = pick([
-        `Ping timeout: ${120 + rnd(200)} seconds`,
-        "Quit: Leaving",
-        "Quit: bye",
-        "Connection reset by peer",
-        "Quit: brb",
-        "Read error: Connection timed out",
-        "Read error: Broken pipe",
-      ]);
-      return { system: `${n} (${mask(n)}) has quit (${why})`, users: true };
-    }
     const nick = speaker();
     if (last.kind === "ask" && chance(0.85))
       return { nick, kind: "answer", org: last.org, text: fill(pick(ANSWER), { org: last.org, asset: last.asset }) };
@@ -637,8 +917,14 @@
   const typing = el("div", "hc-typing");
   root.append(head, body, typing);
 
+  let usersQueued = 0;
+  function queueUsers() {
+    if (!usersQueued) usersQueued = setTimeout(() => ((usersQueued = 0), renderUsers()), 180);
+  }
   function renderUsers() {
-    const list = [...online].sort((a, b) => OPS.has(b) - OPS.has(a) || a.localeCompare(b));
+    const list = [...online].sort(
+      (a, b) => (b === OWNER) - (a === OWNER) || OPS.has(b) - OPS.has(a) || a.localeCompare(b)
+    );
     users.replaceChildren(
       ...list.map((n) => {
         const li = el("li", null, `${OPS.has(n) ? "@" : " "}${n}`);
@@ -663,20 +949,163 @@
     log.append(li);
     while (log.children.length > 80) log.firstElementChild.remove();
     if (stick) log.scrollTop = log.scrollHeight;
-    if (m.users) renderUsers();
+    if (m.users) queueUsers();
+  }
+  function system(text, keep = true) {
+    if (keep && seen.has(hash(text))) return;
+    if (keep) remember(text);
+    addLine({ system: text }, new Date(), true);
   }
 
-  // a short backlog so the channel is never empty when the page opens
-  renderUsers();
-  const now = Date.now();
-  const backlog = 10 + rnd(4);
-  let t = now - backlog * 70000;
-  for (let i = 0; i < backlog; i++) {
-    t += 25000 + rnd(80000);
-    addLine(next(), new Date(Math.min(t, now)), false);
+  count.textContent = "0 users";
+
+  // ---------- joins: from 0 to ~300, never the same rhythm twice ----------
+  // single joins with short or long gaps, now and then a netsplit that brings a whole crowd back;
+  // quiet joins are folded into one line ("a, b, c and 9 others have joined"), as IRC clients do
+  let joinTimer = 0;
+  let joinBuf = [];
+  let opsQueue = [];
+  let started = false;
+  function joinOne() {
+    const n = away.splice(rnd(away.length), 1)[0];
+    online.push(n);
+    if (OPS.has(n)) opsQueue.push(n);
+    return n;
   }
-  log.scrollTop = log.scrollHeight;
-  save();
+  function flushJoins() {
+    const names = joinBuf;
+    joinBuf = [];
+    if (names.length === 1) system(`${names[0]} (${mask(names[0])}) has joined #lobby`);
+    else if (names.length > 1 && names.length <= 4)
+      system(`${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} have joined`);
+    else if (names.length > 4) system(`${names.slice(0, 3).join(", ")} and ${names.length - 3} others have joined`);
+    opsQueue.splice(0).forEach((n) => system(`ChanServ sets mode: +o ${n}`));
+  }
+  function joinTick() {
+    joinTimer = 0;
+    if (!visible || document.hidden) return;
+    if (!started) {
+      started = true;
+      system("Now talking on #lobby", false);
+      online.push(OWNER);
+      away.splice(away.indexOf(OWNER), 1);
+      system(`${OWNER} (${mask(OWNER)}) has joined #lobby`);
+      system(`ChanServ sets mode: +o ${OWNER}`);
+      queueUsers();
+      joinTimer = setTimeout(joinTick, 600 + rnd(1200));
+      return;
+    }
+    const left = TARGET - online.length;
+    if (left <= 0) {
+      flushJoins();
+      queueUsers();
+      ramped = true;
+      churnTimer = setTimeout(churnTick, 2000 + rnd(4000));
+      return;
+    }
+    const r = Math.random();
+    let delay;
+    if (r < 0.08 && left > 8) {
+      flushJoins();
+      const names = Array.from({ length: Math.min(left, 6 + rnd(20)) }, joinOne);
+      system(`Netsplit over, joins: ${names.slice(0, 4).join(", ")} (+${names.length - 4} more)`);
+      opsQueue.splice(0).forEach((n) => system(`ChanServ sets mode: +o ${n}`));
+      delay = 900 + rnd(1800);
+    } else {
+      joinBuf.push(joinOne());
+      if (joinBuf.length >= 3 + rnd(12) || chance(0.12)) flushJoins();
+      delay = r < 0.18 ? 2200 + rnd(4000) : 60 + rnd(chance(0.5) ? 380 : 1100);
+    }
+    queueUsers();
+    joinTimer = setTimeout(joinTick, delay);
+  }
+
+  // ---------- life after the crowd is in: people leave, others come, nicks change ----------
+  // the online count drifts toward a goal that moves every few minutes, so it is never the same
+  const QUIT = [
+    () => `Ping timeout: ${120 + rnd(200)} seconds`,
+    () => "Quit: Leaving",
+    () => "Quit: bye",
+    () => "Connection reset by peer",
+    () => "Quit: brb",
+    () => "Read error: Connection timed out",
+    () => "Read error: Broken pipe",
+    () => "Quit: gn",
+    () => "Remote host closed the connection",
+    () => `Quit: ${pick(["reboot", "updates...", "battery", "later", "work", "lunch", "sleep"])}`,
+    () => "Client Quit",
+  ];
+  let churnTimer = 0;
+  let goal = TARGET;
+  let goalUntil = 0;
+  let splitBack = null;
+  const leavable = () => online.filter((n) => !OPS.has(n) && n !== last.nick && !(pending && pending.nick === n));
+  function leave(n) {
+    online.splice(online.indexOf(n), 1);
+    away.push(n);
+  }
+  function churnTick() {
+    churnTimer = 0;
+    if (!visible || document.hidden) return;
+    const now = Date.now();
+    if (now > goalUntil) {
+      goal = 262 + rnd(70);
+      goalUntil = now + 90000 + rnd(240000);
+    }
+    if (splitBack && now > splitBack.at) {
+      const back = splitBack.names.filter((n) => away.includes(n));
+      splitBack = null;
+      back.forEach((n) => {
+        away.splice(away.indexOf(n), 1);
+        online.push(n);
+      });
+      if (back.length)
+        system(
+          `Netsplit over, joins: ${back.slice(0, 4).join(", ")}${back.length > 4 ? ` (+${back.length - 4} more)` : ""}`
+        );
+    } else {
+      const r = Math.random();
+      const pJoin = Math.min(0.85, Math.max(0.15, 0.5 + (goal - online.length) / 50));
+      if (r < 0.03 && !splitBack && online.length > 120) {
+        const gone = [];
+        for (let k = 5 + rnd(18); k > 0; k--) {
+          const n = pick(leavable());
+          if (n) {
+            leave(n);
+            gone.push(n);
+          }
+        }
+        system(
+          `Netsplit ${pick(["hub", "irc", "relay"])}.lobby.net <-> ${pick(["leaf", "edge", "eu", "us"])}${1 + rnd(4)}.lobby.net, quits: ${gone.slice(0, 4).join(", ")} (+${gone.length - 4} more)`
+        );
+        splitBack = { names: gone, at: now + 15000 + rnd(45000) };
+      } else if (r < 0.09) {
+        const n = pick(leavable().filter((x) => !TALK.has(x)));
+        if (n) {
+          const base = n.replace(/(\|afk|\|away|_afk|`)$/, "");
+          const to = base === n ? `${n}${pick(["|afk", "|away", "_afk", "`"])}` : base;
+          const line = `${n} is now known as ${to}`;
+          if (to.length <= 16 && !online.includes(to) && !away.includes(to) && !seen.has(hash(line))) {
+            online[online.indexOf(n)] = to;
+            system(line);
+          }
+        }
+      } else if (chance(pJoin) && away.length) {
+        const n = away.splice(rnd(away.length), 1)[0];
+        online.push(n);
+        if (chance(0.25) && TALK.size < 50) TALK.add(n);
+        system(`${n} (${mask(n)}) has joined #lobby`);
+      } else {
+        const n = pick(leavable());
+        if (n) {
+          leave(n);
+          system(`${n} (${mask(n)}) has quit (${pick(QUIT)()})`);
+        }
+      }
+    }
+    queueUsers();
+    churnTimer = setTimeout(churnTick, 2500 + rnd(rnd(3) ? 8000 : 20000));
+  }
 
   let timer = 0;
   let visible = false;
@@ -684,6 +1113,11 @@
   function step() {
     timer = 0;
     if (!visible || document.hidden) return;
+    // the talk starts once a handful of people are in
+    if (online.filter((n) => n !== OWNER && !joinBuf.includes(n)).length < 6) {
+      timer = setTimeout(step, 900);
+      return;
+    }
     if (!pending) {
       pending = next();
       if (!pending.system && !reduceMotion) {
@@ -705,6 +1139,16 @@
       clearTimeout(timer);
       timer = 0;
     }
+    if (run && !ramped && !joinTimer) joinTimer = setTimeout(joinTick, started ? 300 : 500);
+    if (!run && joinTimer) {
+      clearTimeout(joinTimer);
+      joinTimer = 0;
+    }
+    if (run && ramped && !churnTimer) churnTimer = setTimeout(churnTick, 1500);
+    if (!run && churnTimer) {
+      clearTimeout(churnTimer);
+      churnTimer = 0;
+    }
     if (document.hidden) save();
   }
   if ("IntersectionObserver" in window) {
@@ -715,4 +1159,25 @@
   }
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("pagehide", save);
+
+  // [ expand ]: the chat fills the screen; Esc or the same button brings it back
+  const panel = root.closest(".hackchat");
+  const expand = panel && panel.querySelector("[data-hc-expand]");
+  const I18N = window.I18N;
+  function setOpen(open) {
+    panel.classList.toggle("is-open", open);
+    document.documentElement.classList.toggle("hc-lock", open);
+    expand.dataset.i18n = open ? "chat.collapse" : "chat.expand";
+    expand.textContent = I18N ? I18N.t(expand.dataset.i18n) : open ? "[ collapse ]" : "[ expand ]";
+    expand.setAttribute("aria-expanded", String(open));
+    log.scrollTop = log.scrollHeight;
+  }
+  if (expand) {
+    expand.addEventListener("click", () => setOpen(!panel.classList.contains("is-open")));
+    document.addEventListener(
+      "keydown",
+      (e) => e.key === "Escape" && panel.classList.contains("is-open") && setOpen(false)
+    );
+    document.addEventListener("pagechange", () => panel.classList.contains("is-open") && setOpen(false));
+  }
 })();
