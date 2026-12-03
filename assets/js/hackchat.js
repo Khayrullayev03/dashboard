@@ -15,405 +15,62 @@
   const chance = (p) => Math.random() < p;
 
   // ---------- people: ~300 in the channel, a few dozen of them talk ----------
-  // Nicks are built in different styles (plain words, names with digits, word pairs, a little leet,
-  // |afk and [m] bridge suffixes) and every stem is used once, so the list reads like a real channel.
+  // 400 nicknames from the owner's list; each visit shuffles them, so who is online and who talks differs
   const OWNER = "ULTRAVIOLENCE";
-  const WORDS = [
-    "kernelpanic",
-    "segfault",
-    "bluescreen",
-    "coldbrew",
-    "nightowl",
-    "darkmatter",
-    "entropy",
-    "stderr",
-    "localhost",
-    "packetloss",
-    "jitter",
-    "subnet",
-    "deadlock",
-    "glitch",
-    "obsidian",
-    "quartz",
-    "basalt",
-    "tundra",
-    "aurora",
-    "nebula",
-    "quasar",
-    "pulsar",
-    "eclipse",
-    "solstice",
-    "equinox",
-    "monsoon",
-    "typhoon",
-    "drizzle",
-    "frost",
-    "ember",
-    "cinder",
-    "smoke",
-    "mirage",
-    "specter",
-    "wraith",
-    "banshee",
-    "raven",
-    "magpie",
-    "falcon",
-    "kestrel",
-    "heron",
-    "lynx",
-    "ocelot",
-    "jackal",
-    "coyote",
-    "badger",
-    "otter",
-    "marten",
-    "ferret",
-    "mantis",
-    "hornet",
-    "cicada",
-    "moth",
-    "beetle",
-    "nibble",
-    "bitflip",
-    "checksum",
-    "cronjob",
-    "daemon",
-    "zombie",
-    "orphan",
-    "socket",
-    "buffer",
-    "cookie",
-    "proxy",
-    "tunnel",
-    "relay",
-    "netmask",
-    "gateway",
-    "bastion",
-    "sandbox",
-    "honeypot",
-    "loopback",
-    "uptime",
-    "latency",
-    "bandwidth",
-    "firmware",
-    "bootloader",
-    "kernel",
-    "syscall",
-    "mutex",
-    "semaphore",
-    "pointer",
-    "register",
-    "opcode",
-    "bytecode",
-    "lambda",
-    "closure",
-    "recursion",
-    "iterator",
-    "vector",
-    "matrix",
-    "tensor",
-    "voxel",
-    "pixel",
-    "shader",
-    "sprite",
-    "polygon",
-    "vertex",
-    "nomad",
-    "drifter",
-    "wanderer",
-    "stranger",
-    "outsider",
-    "lurker",
-    "insomniac",
-    "hermit",
-    "ronin",
-    "samurai",
-    "monk",
-    "oracle",
-    "prophet",
-    "alchemist",
-    "tinker",
-    "cobbler",
-    "glassblower",
-    "ferryman",
-    "lamplighter",
-    "nightshift",
-    "graveyard",
-    "overclock",
-    "underscore",
-    "backslash",
-    "semicolon",
-    "tilde",
-    "caret",
-    "ampersand",
-    "asterisk",
-    "kelvin",
-    "joule",
-    "tesla",
-    "ohm",
-    "ampere",
-    "hertz",
-    "decibel",
-    "lumen",
-    "photon",
-    "neutrino",
-    "boson",
-    "gluon",
-    "quark",
-    "muon",
-    "isotope",
-    "catalyst",
-    "solvent",
-    "reagent",
-    "titanium",
-    "cobalt",
-    "nickel",
-    "bismuth",
-    "gallium",
-    "argon",
-    "xenon",
-    "krypton",
-    "radon",
-    "helium",
-    "carbon",
-    "silicon",
-    "graphite",
-  ];
-  const FIRST = [
-    "alex",
-    "max",
-    "dima",
-    "sasha",
-    "nikita",
-    "artem",
-    "ilya",
-    "roma",
-    "anton",
-    "kirill",
-    "oleg",
-    "denis",
-    "pavel",
-    "igor",
-    "vlad",
-    "bogdan",
-    "emil",
-    "jan",
-    "lukas",
-    "erik",
-    "marco",
-    "luca",
-    "matteo",
-    "hugo",
-    "leo",
-    "noah",
-    "liam",
-    "ethan",
-    "ryan",
-    "kevin",
-    "jason",
-    "chris",
-    "mike",
-    "tom",
-    "ben",
-    "sam",
-    "jack",
-    "adam",
-    "daniel",
-    "viktor",
-    "andrei",
-    "stefan",
-    "milan",
-    "tomas",
-    "pieter",
-    "lars",
-    "nils",
-    "sven",
-    "kai",
-    "yuki",
-    "hiro",
-    "kenji",
-    "ren",
-    "jun",
-    "chen",
-    "wei",
-    "lin",
-    "arjun",
-    "rahul",
-    "omar",
-    "karim",
-    "yusuf",
-    "emre",
-    "arda",
-    "burak",
-    "timo",
-    "jussi",
-    "mateus",
-    "diego",
-    "pablo",
-    "javi",
-    "rafa",
-    "nico",
-    "felix",
-    "oskar",
-    "axel",
-    "marek",
-    "pavol",
-    "rasmus",
-    "joel",
-  ];
-  const ADJ = [
-    "dark",
-    "cold",
-    "quiet",
-    "lazy",
-    "sleepy",
-    "silent",
-    "lost",
-    "broken",
-    "rusty",
-    "blue",
-    "grey",
-    "late",
-    "tiny",
-    "old",
-    "wild",
-    "pale",
-    "lucky",
-    "sad",
-    "odd",
-    "slow",
-  ];
-  const NOUN = [
-    "otter",
-    "moth",
-    "fox",
-    "owl",
-    "cat",
-    "wolf",
-    "crow",
-    "bear",
-    "frog",
-    "toad",
-    "goat",
-    "seal",
-    "hare",
-    "duck",
-    "yak",
-    "ant",
-    "eel",
-    "bee",
-    "pug",
-    "elk",
-  ];
-  const TECH = [
-    "0xdeadbeef",
-    "0xc0ffee",
-    "0xbadf00d",
-    "chmod777",
-    "dev_null",
-    "sigkill",
-    "sigterm",
-    "eof",
-    "nop_sled",
-    "tty0",
-    "127001",
-    "rm_rf",
-    "void_main",
-    "exit0",
-    "int3",
-    "ret2home",
-    "null_byte",
-    "sudo_su",
-    "printf",
-    "malloc",
-  ];
-  const used = new Set();
-  const fresh1 = (list) => {
-    const free = list.filter((w) => !used.has(w));
-    if (!free.length) return null;
-    const w = pick(free);
-    used.add(w);
-    return w;
-  };
-  const digits = () =>
-    pick([
-      String(rnd(100)).padStart(2, "0"),
-      String(1985 + rnd(22)),
-      String(1985 + rnd(22)).slice(2),
-      String(rnd(1000)),
-      "7",
-      "1",
-    ]);
-  const leet = (w) => w.replace(/[oeai]/g, (c) => (chance(0.45) ? { o: "0", e: "3", a: "4", i: "1" }[c] : c));
-  const STYLES = [
-    [24, () => fresh1(WORDS)],
-    [
-      14,
-      () => {
-        const w = fresh1(WORDS);
-        return w && w + digits();
-      },
-    ],
-    [
-      13,
-      () => {
-        const f = fresh1(FIRST);
-        return f && `${f}${pick(["_", "", "-"])}${pick("abcdefghiklmnoprstvz")}`;
-      },
-    ],
-    [
-      9,
-      () => {
-        const f = fresh1(FIRST);
-        return f && f + digits();
-      },
-    ],
-    [
-      8,
-      () => {
-        const w = fresh1(WORDS);
-        return w && leet(w);
-      },
-    ],
-    [10, () => `${pick(ADJ)}${pick(["", "_"])}${pick(NOUN)}`],
-    [5, () => fresh1(TECH)],
-    [
-      6,
-      () => {
-        const w = fresh1(WORDS);
-        return w && w[0].toUpperCase() + w.slice(1);
-      },
-    ],
-    [
-      6,
-      () => {
-        const w = fresh1(chance(0.5) ? WORDS : FIRST);
-        return w && w + pick(["|afk", "|away", "[m]", "[m]", "`", "^", "_", "__", "-"]);
-      },
-    ],
-    [
-      5,
-      () => {
-        const f = fresh1(FIRST);
-        return f && f[0].toUpperCase() + f.slice(1);
-      },
-    ],
-  ];
-  const styleTotal = STYLES.reduce((a, [w]) => a + w, 0);
-  function makeNick() {
-    let r = rnd(styleTotal);
-    for (const [w, fn] of STYLES) {
-      if ((r -= w) < 0) return fn();
-    }
-    return null;
-  }
-  const ALL = [];
-  const seenNick = new Set([OWNER.toLowerCase()]);
-  for (let guard = 0; ALL.length < 420 && guard < 30000; guard++) {
-    const n = makeNick();
-    if (!n || n.length > 16 || seenNick.has(n.toLowerCase())) continue;
-    seenNick.add(n.toLowerCase());
-    ALL.push(n);
+  const NICKS = (
+    "NullVandal VoidRaven BlackRelay GrimSocket HexWraith NightSplice AshProtocol DarkMantle CipherMoth " +
+    "ObsidianPing SilentGlitch GhostSector StaticReaper DuskKernel ColdSubnet PaleProxy RiftSignal " +
+    "CinderTrace UmbraRelay GravePacket ShadowLatch NoirCircuit ZeroVeil BlindPort PhantomStack " +
+    "VeilDaemon QuietOpcode HollowNode BlackJitter GhostLedger DreadBuffer NightCipher ObscuraBit " +
+    "AshenRouter VoidStalker DeadSignal MidnightHex RogueEcho SpectralPort ColdVector RootRiot " +
+    "SudoSpecter KernelFang BashRaven TTYWolf CronRogue SegfaultFox GrepHunter CoreDumped SignalNine " +
+    "ShellRift ChmodPilot ForkStorm ExecViper SwapNomad PidZero InitStatic TmpGhost UserNobody UptimeWolf " +
+    "TuxAfterDark MountPoint InodeCrow PipeRunner LogRotator ZshShade JournalByte StackWalker PanicDaemon " +
+    "ProcVandal GnuOutlaw SystemDusk NanoPhantom VimNomad ArchWarden BtrfsGhost TarStatic BinStray " +
+    "BootVulture RunlevelHex PacketNomad SubnetJackal VlanViper JitterHound FrameWalker MtuZero FiberCrow " +
+    "TrunkWizard HopForty OpticShade RouteRaven EtherWarden DnsDrifter DhcpGhost BgpBandit MplsMoth " +
+    "OspfWolf IcmpFalcon TcpShade UdpRider ArpStatic LinkFlare PortMirage MacMask GatewayAsh BridgeCrow " +
+    "SignalTrunk PingPhantom LacpFang WlanWarden DuplexNova IngressGhost EgressFox RttRogue TtlNomad " +
+    "FiberFang SfpSpecter RouteLatch SwitchRift MeshVulture CipherJackal NonceRaven KeyWarden SaltGhost " +
+    "HashFalcon EntropyFox TokenShade MerkleWolf CurveDrifter BlockNomad KeccakCrow BlakeViper " +
+    "AesAfterDark IvStatic XorSpecter PrimeVeil ModulusRift KeyspaceNova ByteCommit DigestRogue " +
+    "CipherWarden VaultRaven SaltedBit MaskedNonce ColdKey CurveHunter HashCinder SealVector BlindDigest " +
+    "CipherForge EntropyMoth KeyLattice BitShuffle RoundConstant PrivateSeed GaloisGhost ProofWarden " +
+    "SignSpecter VaultMantis CipherAnchor LogWarden SigmaCrow YaraViper BeaconHunter AuditRaven " +
+    "TraceFalcon EventNomad ForensicFox TriageGhost BlueSentinel ArtifactWolf TimelineAsh MemoryHarbor " +
+    "HandleHunter DiskWitness SysmonSable CaseVector AlertDrifter LogHound TraceKeeper EvidenceByte " +
+    "IncidentMoth RuleSmith SignalWatch EndpointCrow EventLedger ThreatWarden BaselineGhost SnapshotSage " +
+    "HostArchivist LogLantern BufferWitness PcapPilot PacketArchivist MemoryRaven SensorFox HostSentry " +
+    "ShadowAudit PathTracer TriageRook IronOpcode TitanSocket SteelCipher ChromeFang HardReset RustVandal " +
+    "KernelForge StaticFury NeonRiot CarbonTrace ChromeWraith CobaltRift CinderWolf VoltageViper " +
+    "TitanRelay GravPulse TorqueByte WireRaptor CircuitFang DigitalJackal IronVulture GrimLogic " +
+    "RustSpecter ShadowTorque BlackAnvil AlloyGhost SteelNomad NullFoundry ArcRaven CopperViper " +
+    "VoltReaper HardlineCrow CrushKernel ColdAlloy ForgeSignal TitanDrifter ChromedMantis CircuitRiot " +
+    "SteelStatic IronGlitch Veyrox Nullix Kryvex Zerqon Nexvolt Varkoid Traxen Noxbit Ryvex Qorven Hexmor " +
+    "Vortiq Draxel Synvex Qyron Nulvar Pyrohex Bitnar Voxryn Zivorn Orvex Nyxron Kervox Vyrtek Riftix " +
+    "Kordex Hexari Axvorn Vexora Zyntar Torvyn Nexari Gravix Ravbit Krypta Noxari Veyktr Quxen Duskix " +
+    "Zeroth FlagNomad GhidraGhost EndianFox OpcodeCrow StackMantis XrefHunter DisasmRaven SymbolRift " +
+    "ELFDrifter PEWhisper BinarySable HexDumpFox ByteRanger OffsetZero SegmentWolf DebugViper CallGraph " +
+    "PtrNomad RegisterRaven MnemonicAsh BigEndian LittleEndian AsmSpecter BreakpointFox TraceCursor " +
+    "StackFrame HexNavigator SymbolTable CodeCinder ByteInspector PuzzleDaemon FlagRaven FileCarver " +
+    "XorNomad BitSleuth DecompileFox CodeSection MemoryMap HeaderHunter ByteViewport SudoChoy " +
+    "PingAndChill KernelPlov RootOfTea CoffeeDaemon RouterBobo PacketLagman DhcpOsh ByteSomsa ProxyPalov " +
+    "NullAndVoid BitLate PingBudget DnsPlease OopsKernel RebootAgain LogAndPray DidYouSave RouterOnBreak " +
+    "PatchOnMonday NotMyTicket CableWasLoose ZeroSnacks SpicySubnet SudoNap GrepMyKeys TabsVsSpaces " +
+    "WorksOnMine CoffeeBeforeCron PanicAtTheDisk NoMoreTickets StackOverflowed PingMeTomorrow PacketKebab " +
+    "BashAndChoy RootSomsa SherlockLogs CtrlAltChoy ErrorAndOsh WiFiOshpaz QoraBit TuranKernel " +
+    "SamarqandHex BukharaByte TashkentGhost ChorsuCipher RegistanRoot ChimganRelay AralSignal " +
+    "SilkRouteHex TuranNode TemurStack OqBori QoraBori QalqonBit TemirRoot YashinHex SoyaNode TunRelay " +
+    "IzTrace BodomzorByte SebzarShell ChirchiqPing FargonaFiber QizilqumHex UstyurtNode AmuPacket " +
+    "SirdaryoSignal NavoiyNull KhivaCipher BarqByte QoraOpcode TungiRoot YulduzPing TemirSocket SoyaStack " +
+    "QalqonRoot TuranTrace QoraRelay ChorsuEcho "
+  )
+    .trim()
+    .split(/\s+/);
+  const ALL = NICKS.filter((n) => n.toLowerCase() !== OWNER.toLowerCase());
+  for (let i = ALL.length - 1; i > 0; i--) {
+    const j = rnd(i + 1);
+    [ALL[i], ALL[j]] = [ALL[j], ALL[i]];
   }
   // the channel starts empty: the owner joins first (op, never leaves, doesn't post), then ~300 people
   let online = [];
@@ -1049,7 +706,7 @@
     if (!visible || document.hidden) return;
     const now = Date.now();
     if (now > goalUntil) {
-      goal = 262 + rnd(70);
+      goal = 268 + rnd(58);
       goalUntil = now + 90000 + rnd(240000);
     }
     if (splitBack && now > splitBack.at) {
