@@ -238,12 +238,12 @@
       ctx.globalAlpha = 1;
       ctx.shadowBlur = 0;
       const list = [
-        "anvar-os 2.0 · boot",
+        "ultraviolence-os 2.0 · boot",
         "[ OK ] kernel",
         "[ OK ] network · LAN · VPN",
         `[ OK ] services · ${((window.PORTFOLIO || {}).services || []).length} units`,
         "[ OK ] moon.render",
-        "login: anvarjon ✓",
+        "login: ultraviolence ✓",
       ];
       const size = w < 600 ? 13 : 15;
       const x = Math.max(20, w / 2 - (w < 600 ? 150 : 190));

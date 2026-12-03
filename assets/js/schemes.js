@@ -1178,7 +1178,7 @@
             "Xodimlar ofis ichidagi serverda fayllar va 1C’ni ochadi: trafik internetga chiqmaydi, tezlik 1–10 Gbit/s gacha, kirish — Active Directory hisoblari orqali.",
             "Staff open files and the ERP on an in-office server: traffic never goes to the internet, speeds reach 1–10 Gbit/s, and access uses Active Directory accounts."
           ),
-          log: ["smb: \\\\fs01\\docs · user anvar (AD)", "core: vlan10 → vlan50 · permit"],
+          log: ["smb: \\\\fs01\\docs · user ultra (AD)", "core: vlan10 → vlan50 · permit"],
         },
         {
           via: ["ph", "core", "srv"],
@@ -1261,7 +1261,7 @@
         "An email's path: from “Send” to the phone"
       ),
       nodes: {
-        a: { x: 75, y: 250, icon: "laptop", label: S("Отправитель", "Jo‘natuvchi", "Sender"), sub: "anvar@site.uz" },
+        a: { x: 75, y: 250, icon: "laptop", label: S("Отправитель", "Jo‘natuvchi", "Sender"), sub: "ultra@site.uz" },
         smtp: {
           x: 225,
           y: 250,
@@ -1322,7 +1322,7 @@
             "Xat SMTP orqali (25-port, STARTTLS) uzatiladi va DKIM bilan imzolangan — jo‘natuvchi domenining soxtalashtirib bo‘lmaydigan raqamli imzosi.",
             "The message travels over SMTP (port 25, STARTTLS) signed with DKIM — the sender domain's digital signature that can't be forged."
           ),
-          log: ["→ MAIL FROM:<anvar@site.uz>", "→ RCPT TO:<client@mail.uz>", "← 250 2.0.0 OK queued"],
+          log: ["→ MAIL FROM:<ultra@site.uz>", "→ RCPT TO:<client@mail.uz>", "← 250 2.0.0 OK queued"],
         },
         {
           via: ["mx", "spam"],
@@ -1361,7 +1361,7 @@
             "Telefon push-bildirishnoma oladi va xatni IMAP orqali (993-port, TLS) yuklab oladi — u darhol barcha qurilmalarda paydo bo‘ladi. Butun yo‘l — soniyalar.",
             "The phone gets a push notification and fetches the message over IMAP (port 993, TLS) — it shows up on every device at once. The whole trip takes seconds."
           ),
-          log: ["imap: IDLE → * 1 EXISTS", "push: new mail from anvar@site.uz"],
+          log: ["imap: IDLE → * 1 EXISTS", "push: new mail from ultra@site.uz"],
         },
       ],
     },

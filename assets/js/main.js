@@ -134,7 +134,10 @@
 
   function renderHero() {
     const [last, ...first] = L(profile.name).split(" ");
-    $("[data-hero-name]").replaceChildren(el("span", { text: last }), el("span", { text: first.join(" ") }));
+    $("[data-hero-name]").replaceChildren(
+      el("span", { text: last }),
+      ...(first.length ? [el("span", { text: first.join(" ") })] : [])
+    );
     $("[data-hero-role]").textContent = L(profile.role);
     $("[data-hero-tags]").replaceChildren(...(L(profile.tags) || []).map((tag) => el("li", { text: tag })));
     $("[data-hero-stat]").replaceChildren(
@@ -1197,6 +1200,7 @@
     const card = data.card || {};
     const en = (profile.name && profile.name.en) || L(profile.name);
     const [first, ...rest] = en.split(" ");
+    // a one-word name (a nickname) goes into the given-name field of the vCard
     const line = (v) => String(v).replace(/[,;\\]/g, (c) => "\\" + c);
     const email = contacts.find((c) => c.label === "email");
     const social = contacts.filter((c) => c.href.startsWith("http"));

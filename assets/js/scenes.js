@@ -263,7 +263,7 @@
       g.put(0, 0, "sql> ", 1);
       g.put(5, 0, query.slice(0, Math.floor(p * 28)), 0);
       const rows = [
-        [1, "anvar", 1],
+        [1, "ultra", 1],
         [2, "dilnoza", 0],
         [3, "sardor", 1],
         [4, "malika", 1],
@@ -412,7 +412,7 @@
         [812, "www-data", "nginx", 3.1],
         [1043, "mysql", "mysqld", 11.8],
         [221, "root", "sshd", 0.4],
-        [1520, "anvarjon", "node app.js", 6.2],
+        [1520, "ultra", "node app.js", 6.2],
         [17, "root", "systemd-journal", 0.9],
         [1888, "zabbix", "zabbix_agentd", 1.3],
         [2410, "root", "cron", 0.2],

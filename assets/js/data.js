@@ -1,7 +1,7 @@
 window.PORTFOLIO = {
   profile: {
-    name: { ru: "Хайруллаев Анваржон", uz: "Xayrullayev Anvarjon", en: "Anvarjon Khayrullayev" },
-    handle: "anvarjon",
+    name: { ru: "ULTRAVIOLENCE", uz: "ULTRAVIOLENCE", en: "ULTRAVIOLENCE" },
+    handle: "ultraviolence",
     location: { city: "Tashkent", lat: 41.3, lon: 69.3 },
     role: { ru: "Системный администратор", uz: "Tizim administratori", en: "System administrator" },
     tags: {

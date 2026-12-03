@@ -55,7 +55,7 @@
   // Copy protection for ordinary visitors. The text is still in the page source,
   // so this only stops selecting, copying, saving and printing from the page itself.
   var ALLOW = "input, textarea, select, [contenteditable], .allow-copy";
-  var SIGN = "\u00a9 Anvarjon Khayrullayev \u2014 " + HOME;
+  var SIGN = "\u00a9 ULTRAVIOLENCE \u2014 " + HOME;
   function node(t) {
     return t && t.nodeType !== 1 ? t.parentElement : t;
   }
