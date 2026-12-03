@@ -3410,6 +3410,189 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   margin-top: 44px;
 }
 
+/* checklist: simulated IRC chat (hackchat.js) */
+.hackchat {
+  margin-bottom: 8px;
+}
+
+.hc-sim {
+  color: #55575e;
+  font-size: 11px;
+}
+
+.hc {
+  font: 500 12.5px/1.55 var(--mono);
+}
+
+.hc-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hc-chan {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hc-topic {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.hc-count {
+  color: #55575e;
+}
+
+.hc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  height: 360px;
+  background: var(--code-bg);
+}
+
+.hc-log {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 10px 16px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.hc-log li {
+  display: grid;
+  grid-template-columns: 5ch 15ch minmax(0, 1fr);
+  gap: 10px;
+  padding: 1px 0;
+}
+
+/* new lines sit at the bottom, like in a real chat client */
+.hc-log li:first-child {
+  margin-top: auto;
+}
+
+.hc-log li.is-new {
+  animation: hc-in 0.35s var(--ease-out) backwards;
+}
+
+@keyframes hc-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.hc-time {
+  color: #55575e;
+}
+
+.hc-nick {
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hc-text {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.hc-sys .hc-text {
+  grid-column: 2 / -1;
+  color: #6c6f77;
+}
+
+.hc-users {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  list-style: none;
+  overflow: hidden;
+  white-space: pre;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hc-typing {
+  min-height: 30px;
+  padding: 6px 16px 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: transparent;
+  font: italic 500 12px/1.4 var(--mono);
+}
+
+.hc-typing.is-on {
+  color: var(--muted);
+}
+
+.hc-typing.is-on::after {
+  content: "...";
+  display: inline-block;
+  width: 3ch;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: hc-dots 1.2s steps(4) infinite;
+}
+
+@keyframes hc-dots {
+  from {
+    width: 0;
+  }
+  to {
+    width: 4ch;
+  }
+}
+
+@media (max-width: 720px) {
+  .hc {
+    font-size: 11.5px;
+  }
+
+  .hc-body {
+    grid-template-columns: minmax(0, 1fr);
+    height: 330px;
+  }
+
+  .hc-users,
+  .hc-topic {
+    display: none;
+  }
+
+  .hc-head {
+    justify-content: space-between;
+  }
+
+  .hc-log {
+    padding: 8px 12px;
+  }
+
+  .hc-log li {
+    grid-template-columns: 5ch minmax(0, 1fr);
+    gap: 0 8px;
+  }
+
+  .hc-nick {
+    text-align: left;
+  }
+
+  .hc-log li .hc-text,
+  .hc-sys .hc-text {
+    grid-column: 2;
+  }
+}
+
 .net-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
