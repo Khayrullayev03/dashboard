@@ -3427,6 +3427,7 @@ html.bg-ready .page-home.is-intro .home-stage::before {
 .hc-head {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   gap: 14px;
   padding: 8px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
@@ -3519,7 +3520,9 @@ html.bg-ready .page-home.is-intro .home-stage::before {
   padding: 10px 14px;
   border-left: 1px solid rgba(255, 255, 255, 0.06);
   list-style: none;
-  overflow: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   white-space: pre;
   font-size: 12px;
   line-height: 1.6;
