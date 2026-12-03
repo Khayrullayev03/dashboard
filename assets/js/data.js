@@ -130,7 +130,7 @@ window.PORTFOLIO = {
   },
 
   contacts: [
-    { label: "telegram", value: "@anvar_amerikanskiy", href: "https://t.me/anvar_amerikanskiy" },
+    { label: "telegram", value: "@youthisending_666", href: "https://t.me/youthisending_666" },
     { label: "email", value: "aa7469303@gmail.com", href: "mailto:aa7469303@gmail.com" },
     { label: "instagram", value: "@_ultraviolence_03", href: "https://www.instagram.com/_ultraviolence_03/" },
   ],
